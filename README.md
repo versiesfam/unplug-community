@@ -22,7 +22,7 @@ The stack is Next.js 16 (App Router), Supabase (Postgres, Auth, row-level securi
 
 ## Setup
 
-1. Create a Supabase project. In the SQL editor, run `supabase/migrations/0001_init.sql`, then `0002_grants.sql`.
+1. Create a Supabase project. In the SQL editor, run `supabase/migrations/0001_init.sql`, then `0002_grants.sql`, then `0003_clubs.sql`.
 2. Copy `.env.example` to `.env.local` and fill in the values.
 3. Run `npm install`, then `npm run dev`, then open http://localhost:3000.
 4. Sign up. Then, in the Supabase SQL editor, make yourself an admin:

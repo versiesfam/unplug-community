@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { getDict, loc } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
-import { saveProfile } from "./actions";
+import { saveProfile, removeAvatar } from "./actions";
+import { PhotoUpload } from "@/components/PhotoUpload";
+import { Avatar } from "@/components/Avatar";
 
 const PROVINCES = ["Gauteng", "Western Cape", "KwaZulu-Natal", "Eastern Cape", "Free State", "Limpopo", "Mpumalanga", "North West", "Northern Cape"];
 
@@ -15,9 +17,24 @@ export default async function SettingsPage() {
     session.supabase.from("profile_sports").select("sport_id").eq("profile_id", session.user.id),
   ]);
   const mySports = new Set((mine ?? []).map((s) => s.sport_id));
+  const af = locale === "af";
   return (
-    <form action={saveProfile} className="max-w-lg card space-y-3">
-      <h1 className="text-3xl">{t.settings}</h1>
+    <div className="max-w-lg space-y-4">
+    <h1 className="text-3xl">{t.settings}</h1>
+    <section className="card space-y-3">
+      <h2 className="text-xl">{af ? "Profielfoto" : "Profile photo"}</h2>
+      <div className="flex items-center gap-4">
+        <Avatar name={p?.full_name ?? ""} url={p?.avatar_url} size={88} />
+        <div className="space-y-2">
+          <PhotoUpload label={af ? "Kies 'n foto" : "Choose a photo"} />
+          {p?.avatar_url && (
+            <form action={removeAvatar}><button className="text-sm text-maroon underline">{af ? "Verwyder foto" : "Remove photo"}</button></form>
+          )}
+        </div>
+      </div>
+      <p className="text-xs text-muted">{af ? "JPG, PNG of WebP, tot 5 MB." : "JPG, PNG or WebP, up to 5 MB."}</p>
+    </section>
+    <form action={saveProfile} className="card space-y-3">
       <label className="label">{t.fullName}<input name="full_name" className="input" defaultValue={p?.full_name} /></label>
       <label className="label">Club<input name="club" className="input" defaultValue={p?.club ?? ""} /></label>
       <label className="label">Province
@@ -26,6 +43,7 @@ export default async function SettingsPage() {
         </select>
       </label>
       <label className="label">Position<input name="position" className="input" defaultValue={p?.position ?? ""} /></label>
+      <label className="label">{af ? "Oor my" : "About me"}<textarea name="bio" rows={3} className="input" defaultValue={p?.bio ?? ""} /></label>
       <fieldset>
         <legend className="label">{t.chooseSport}</legend>
         {(sports ?? []).map((s) => (
@@ -39,5 +57,6 @@ export default async function SettingsPage() {
       </label>
       <button className="btn">{t.save}</button>
     </form>
+    </div>
   );
 }
