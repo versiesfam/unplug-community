@@ -1,0 +1,9 @@
+{
+  "name": "Unplug Sports Community",
+  "short_name": "Unplug",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#16224f",
+  "icons": [{ "src": "/logo.png", "sizes": "512x512", "type": "image/png" }]
+}
