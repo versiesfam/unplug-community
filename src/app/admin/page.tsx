@@ -18,7 +18,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
     db.from("sports").select("*").order("sort_order"),
     q ? db.from("profiles").select("id, full_name, profile_roles(role)").ilike("full_name", `%${q}%`).limit(20)
       : Promise.resolve({ data: [] as { id: string; full_name: string; profile_roles: { role: string }[] }[] }),
-    db.from("clubs").select("slug, name_en, sport:sports(slug, name_en), club_members(status)").order("sort_order"),
+    db.from("clubs").select("slug, name_en, kind, sport:sports(slug, name_en), club_members(status)").order("sort_order"),
   ]);
 
   return (
@@ -72,32 +72,36 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </section>
 
       <section className="card space-y-3">
-        <h2 className="text-xl">Clubs</h2>
+        <h2 className="text-xl">Clubs and academies</h2>
         <ul className="space-y-1">
           {(clubs ?? []).map((c) => {
             const sp = c.sport as unknown as { slug: string; name_en: string };
             const waiting = (c.club_members as { status: string }[]).filter((m) => m.status === "pending").length;
             return (
               <li key={`${sp.slug}-${c.slug}`}>
-                <Link href={`/${sp.slug}/clubs/${c.slug}`}>🛡 {c.name_en}</Link>{" "}
+                <Link href={`/${sp.slug}/clubs/${c.slug}`}>{c.kind === "academy" ? "🎓" : "🛡"} {c.name_en}</Link>{" "}
                 <span className="text-sm text-muted">({sp.name_en}){waiting > 0 && ` · ${waiting} waiting for approval`}</span>
               </li>
             );
           })}
         </ul>
-        <p className="text-sm text-muted">To make someone a club leader: they ask to join, then open the club and click Approve, then Make leader.</p>
+        <p className="text-sm text-muted">To make someone a leader: they ask to join, then open the club and click Approve, then Make leader.</p>
         <form action={addClub} className="flex flex-wrap gap-2">
           <select name="sport_id" className="input !w-auto" required>
             {(sports ?? []).map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
           </select>
-          <input name="name_en" className="input !w-auto" placeholder="Club name (English)" required />
-          <input name="name_af" className="input !w-auto" placeholder="Klubnaam (Afrikaans)" />
+          <select name="kind" className="input !w-auto" defaultValue="club">
+            <option value="club">Club</option>
+            <option value="academy">Academy</option>
+          </select>
+          <input name="name_en" className="input !w-auto" placeholder="Name (English)" required />
+          <input name="name_af" className="input !w-auto" placeholder="Naam (Afrikaans)" />
           <input name="description_en" className="input !w-auto flex-1" placeholder="Short description" />
           <select name="join_policy" className="input !w-auto" defaultValue="approval">
             <option value="approval">Leader approves new members</option>
             <option value="open">Anyone can join</option>
           </select>
-          <button className="btn">Add club</button>
+          <button className="btn">Add</button>
         </form>
       </section>
 

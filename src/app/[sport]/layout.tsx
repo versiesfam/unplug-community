@@ -14,6 +14,7 @@ export default async function SportLayout({ children, params }: LayoutProps<"/[s
           <Link href={`/${slug}`}>{t.community}</Link>
           <Link href={`/${slug}/classroom`}>{t.classroom}</Link>
           <Link href={`/${slug}/clubs`}>{locale === "af" ? "Klubs" : "Clubs"}</Link>
+          <Link href={`/${slug}/academies`}>{locale === "af" ? "Akademies" : "Academies"}</Link>
           <Link href={`/${slug}/calendar`}>{t.calendar}</Link>
         </nav>
       </div>

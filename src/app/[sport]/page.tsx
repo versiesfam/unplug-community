@@ -16,7 +16,7 @@ export default async function SportFeed({ params, searchParams }: PageProps<"/[s
   const [{ data: spaces }, { data: clubs }] = await Promise.all([
     supabase.from("spaces").select("*").is("club_id", null)
       .or(`sport_id.eq.${sport.id},sport_id.is.null`).order("sort_order"),
-    supabase.from("clubs").select("slug, name_en, name_af").eq("sport_id", sport.id).order("sort_order"),
+    supabase.from("clubs").select("slug, name_en, name_af, kind").eq("sport_id", sport.id).order("sort_order"),
   ]);
   const visible = (spaces ?? []).filter((s) =>
     staff || !s.roles || (s.roles as string[]).some((r) => roles.includes(r)));
@@ -49,14 +49,18 @@ export default async function SportFeed({ params, searchParams }: PageProps<"/[s
           </Link>
         ))}
         <Link href="/huddles" className="block rounded px-2 py-1">✝ {t.huddles}</Link>
-        {(clubs ?? []).length > 0 && (
-          <>
-            <p className="pt-3 px-2 text-xs uppercase tracking-wide text-muted">{locale === "af" ? "Klubs" : "Clubs"}</p>
-            {(clubs ?? []).map((c) => (
-              <Link key={c.slug} href={`/${slug}/clubs/${c.slug}`} className="block rounded px-2 py-1">🛡 {loc(c, "name", locale)}</Link>
-            ))}
-          </>
-        )}
+        {([["club", "🛡", "Clubs", "Klubs"], ["academy", "🎓", "Academies", "Akademies"]] as const).map(([kind, icon, en, afName]) => {
+          const list = (clubs ?? []).filter((c) => c.kind === kind);
+          if (!list.length) return null;
+          return (
+            <div key={kind}>
+              <p className="pt-3 px-2 text-xs uppercase tracking-wide text-muted">{locale === "af" ? afName : en}</p>
+              {list.map((c) => (
+                <Link key={c.slug} href={`/${slug}/clubs/${c.slug}`} className="block rounded px-2 py-1">{icon} {loc(c, "name", locale)}</Link>
+              ))}
+            </div>
+          );
+        })}
       </aside>
 
       <section className="space-y-4">
