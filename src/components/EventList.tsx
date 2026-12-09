@@ -1,0 +1,44 @@
+import type { Dict } from "@/lib/i18n";
+import { rsvp } from "@/app/[sport]/actions";
+
+export type EventRow = {
+  id: string; title: string; description: string | null; location: string | null; meeting_url: string | null;
+  starts_at: string; members_only: boolean; event_rsvps: { profile_id: string; status: string }[];
+};
+
+export function EventList({ events, me, path, t, locale }: {
+  events: EventRow[]; me: string; path: string; t: Dict; locale: "en" | "af";
+}) {
+  if (!events.length) return <p className="text-muted">{t.noEvents}</p>;
+  const fmt = new Intl.DateTimeFormat(locale === "af" ? "af-ZA" : "en-ZA", {
+    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Johannesburg",
+  });
+  return (
+    <ul className="space-y-3">
+      {events.map((e) => {
+        const going = e.event_rsvps.filter((r) => r.status === "going");
+        const mine = e.event_rsvps.some((r) => r.profile_id === me);
+        return (
+          <li key={e.id} className="card flex flex-wrap gap-4 items-center">
+            <div className="flex-1 min-w-60">
+              <p className="text-sm text-maroon font-semibold">{fmt.format(new Date(e.starts_at))}</p>
+              <h3 className="text-lg">{e.title} {e.members_only && "🔒"}</h3>
+              {e.location && <p className="text-sm text-muted">📍 {e.location}</p>}
+              {e.description && <p className="text-sm whitespace-pre-wrap">{e.description}</p>}
+              {e.meeting_url && mine && (
+                <a href={e.meeting_url} target="_blank" rel="noreferrer" className="text-sm font-semibold">🔗 Join call</a>
+              )}
+            </div>
+            <form action={rsvp} className="text-sm text-right">
+              <input type="hidden" name="event_id" value={e.id} />
+              <input type="hidden" name="path" value={path} />
+              <input type="hidden" name="status" value={mine ? "remove" : "going"} />
+              <button className={mine ? "btn" : "btn btn-ghost"}>{mine ? `✓ ${t.going}` : t.rsvp}</button>
+              <p className="text-muted mt-1">{going.length} {t.going.toLowerCase()}</p>
+            </form>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

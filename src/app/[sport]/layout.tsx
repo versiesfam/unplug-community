@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { getDict, loc } from "@/lib/i18n";
+import { requireSport } from "@/lib/sport";
+
+export default async function SportLayout({ children, params }: LayoutProps<"/[sport]">) {
+  const { sport: slug } = await params;
+  const { sport } = await requireSport(slug);
+  const { locale, t } = await getDict();
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2 border-b-2 border-line pb-3">
+        <h1 className="text-3xl">{loc(sport, "name", locale)}</h1>
+        <nav className="flex gap-4 font-semibold">
+          <Link href={`/${slug}`}>{t.community}</Link>
+          <Link href={`/${slug}/classroom`}>{t.classroom}</Link>
+          <Link href={`/${slug}/calendar`}>{t.calendar}</Link>
+        </nav>
+      </div>
+      {children}
+    </div>
+  );
+}
