@@ -21,7 +21,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <button className="btn w-full">{t.login}</button>
       </form>
       <p className="text-sm">
-        <Link href="/signup">{t.signup}</Link>
+        <Link href="/signup">{t.signup}</Link> ·{" "}
+        <Link href="/forgot">{locale === "af" ? "Wagwoord vergeet?" : "Forgot password?"}</Link>
       </p>
     </div>
   );

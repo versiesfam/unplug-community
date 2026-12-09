@@ -38,3 +38,22 @@ export async function signup(formData: FormData) {
   if (error) redirect(`/signup?error=${encodeURIComponent(error.message)}`);
   redirect("/login?checkEmail=1");
 }
+
+export async function requestReset(formData: FormData) {
+  const supabase = await createClient();
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  await supabase.auth.resetPasswordForEmail(String(formData.get("email")), {
+    redirectTo: `${origin}/auth/callback?next=/reset`,
+  });
+  // Same answer whether or not the email exists, so accounts can't be discovered.
+  redirect("/forgot?sent=1");
+}
+
+export async function updatePassword(formData: FormData) {
+  const supabase = await createClient();
+  const password = String(formData.get("password"));
+  if (password.length < 8) redirect("/reset?error=short");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) redirect(`/reset?error=${encodeURIComponent(error.message)}`);
+  redirect("/");
+}
