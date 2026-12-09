@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDict, rand } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
-import { confirmEft, addSport, setRole } from "./actions";
+import { confirmEft, addSport, setRole, addClub } from "./actions";
 
 const ROLES = ["player", "parent", "coach", "umpire", "scorer", "organiser", "moderator", "admin"];
 
@@ -12,12 +12,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const { t } = await getDict();
   const q = String((await searchParams).q ?? "").replace(/[%,()]/g, "").trim();
   const db = session.supabase;
-  const [{ data: pending }, { data: sports }, { data: people }] = await Promise.all([
+  const [{ data: pending }, { data: sports }, { data: people }, { data: clubs }] = await Promise.all([
     db.from("payments").select("id, reference, amount_cents, created_at, profile:profiles(full_name), product:products(name_en)")
       .eq("method", "eft").eq("status", "pending").order("created_at"),
     db.from("sports").select("*").order("sort_order"),
     q ? db.from("profiles").select("id, full_name, profile_roles(role)").ilike("full_name", `%${q}%`).limit(20)
       : Promise.resolve({ data: [] as { id: string; full_name: string; profile_roles: { role: string }[] }[] }),
+    db.from("clubs").select("slug, name_en, sport:sports(slug, name_en), club_members(status)").order("sort_order"),
   ]);
 
   return (
@@ -68,6 +69,36 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             );
           })}
         </ul>
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="text-xl">Clubs</h2>
+        <ul className="space-y-1">
+          {(clubs ?? []).map((c) => {
+            const sp = c.sport as unknown as { slug: string; name_en: string };
+            const waiting = (c.club_members as { status: string }[]).filter((m) => m.status === "pending").length;
+            return (
+              <li key={`${sp.slug}-${c.slug}`}>
+                <Link href={`/${sp.slug}/clubs/${c.slug}`}>🛡 {c.name_en}</Link>{" "}
+                <span className="text-sm text-muted">({sp.name_en}){waiting > 0 && ` · ${waiting} waiting for approval`}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-sm text-muted">To make someone a club leader: they ask to join, then open the club and click Approve, then Make leader.</p>
+        <form action={addClub} className="flex flex-wrap gap-2">
+          <select name="sport_id" className="input !w-auto" required>
+            {(sports ?? []).map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
+          </select>
+          <input name="name_en" className="input !w-auto" placeholder="Club name (English)" required />
+          <input name="name_af" className="input !w-auto" placeholder="Klubnaam (Afrikaans)" />
+          <input name="description_en" className="input !w-auto flex-1" placeholder="Short description" />
+          <select name="join_policy" className="input !w-auto" defaultValue="approval">
+            <option value="approval">Leader approves new members</option>
+            <option value="open">Anyone can join</option>
+          </select>
+          <button className="btn">Add club</button>
+        </form>
       </section>
 
       <section className="card">

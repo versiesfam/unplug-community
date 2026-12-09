@@ -4,6 +4,7 @@ import "./globals.css";
 import { getDict } from "@/lib/i18n";
 import { getSession, isConfigured } from "@/lib/session";
 import { setLocale, signOut } from "@/app/actions";
+import { Avatar } from "@/components/Avatar";
 
 export const metadata: Metadata = {
   title: "Unplug Sports Community",
@@ -57,7 +58,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </form>
               {user ? (
                 <>
-                  <Link href="/settings" className="font-semibold">{session?.profile?.full_name || t.settings}</Link>
+                  <Link href="/settings" className="font-semibold inline-flex items-center gap-2">
+                    <Avatar name={session?.profile?.full_name ?? ""} url={session?.profile?.avatar_url} size={28} />
+                    {session?.profile?.full_name || t.settings}
+                  </Link>
                   <form action={signOut}><button className="underline">{t.logout}</button></form>
                 </>
               ) : (

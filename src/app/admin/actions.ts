@@ -58,3 +58,25 @@ export async function approveGuardian(formData: FormData) {
     .eq("parent_id", String(formData.get("parent_id"))).eq("child_id", String(formData.get("child_id")));
   revalidatePath("/admin");
 }
+
+export async function addClub(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const name = String(formData.get("name_en")).trim();
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const sportId = String(formData.get("sport_id"));
+  const { data: club, error } = await supabase.from("clubs").insert({
+    sport_id: sportId, slug, name_en: name,
+    name_af: String(formData.get("name_af") || name),
+    description_en: String(formData.get("description_en") || "") || null,
+    join_policy: formData.get("join_policy") === "open" ? "open" : "approval",
+    sort_order: 50,
+  }).select("id").single();
+  if (error) throw new Error(error.message);
+  await supabase.from("spaces").insert([
+    { sport_id: sportId, club_id: club.id, slug: "announcements", name_en: "Announcements", name_af: "Aankondigings", sort_order: 1 },
+    { sport_id: sportId, club_id: club.id, slug: "general", name_en: "General", name_af: "Algemeen", sort_order: 2 },
+    { sport_id: sportId, club_id: club.id, slug: "training", name_en: "Training and fixtures", name_af: "Oefening en wedstryde", sort_order: 3 },
+    { sport_id: sportId, club_id: club.id, slug: "parents", name_en: "Parents", name_af: "Ouers", sort_order: 4 },
+  ]);
+  revalidatePath("/", "layout");
+}

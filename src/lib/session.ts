@@ -7,6 +7,7 @@ export type Profile = {
   id: string;
   full_name: string;
   avatar_url: string | null;
+  bio: string | null;
   club: string | null;
   province: string | null;
   position: string | null;
