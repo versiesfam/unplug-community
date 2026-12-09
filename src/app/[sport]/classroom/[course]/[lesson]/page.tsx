@@ -4,14 +4,7 @@ import { getDict, loc } from "@/lib/i18n";
 import { requireSport } from "@/lib/sport";
 import { completeLesson } from "../../../actions";
 import { Locked } from "@/components/Locked";
-
-function embedUrl(url: string) {
-  const yt = url.match(/(?:youtu\.be\/|v=)([\w-]{11})/);
-  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
-  const vimeo = url.match(/vimeo\.com\/(\d+)/);
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
-  return url;
-}
+import { embedUrl, pdfHref } from "@/lib/course-files";
 
 export default async function LessonPage({ params }: PageProps<"/[sport]/classroom/[course]/[lesson]">) {
   const { sport: slug, course: courseSlug, lesson: lessonId } = await params;
@@ -30,6 +23,7 @@ export default async function LessonPage({ params }: PageProps<"/[sport]/classro
   const { data: done } = await supabase.from("lesson_progress").select("lesson_id")
     .eq("profile_id", user!.id).eq("lesson_id", lessonId).maybeSingle();
   const path = `${back}/${lessonId}`;
+  const pdf = await pdfHref(lesson.pdf_url);
 
   return (
     <article className="max-w-3xl space-y-4">
@@ -42,7 +36,7 @@ export default async function LessonPage({ params }: PageProps<"/[sport]/classro
         </div>
       )}
       <div className="whitespace-pre-wrap">{loc(lesson, "body", locale)}</div>
-      {lesson.pdf_url && <a href={lesson.pdf_url} className="btn btn-ghost" target="_blank" rel="noreferrer">PDF</a>}
+      {pdf && <a href={pdf} className="btn btn-ghost" target="_blank" rel="noreferrer">📄 PDF</a>}
       <form action={completeLesson}>
         <input type="hidden" name="lesson_id" value={lessonId} />
         <input type="hidden" name="path" value={path} />

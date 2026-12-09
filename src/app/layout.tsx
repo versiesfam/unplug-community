@@ -36,6 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="display text-xl text-white no-underline">
               Unplug <span className="text-[#e8606f]">Sports</span> Community
             </Link>
+            <nav className="flex flex-wrap gap-4 text-sm font-semibold">
+              <Link href="/about">{locale === "af" ? "Oor ons" : "About"}</Link>
+            </nav>
             {user && (
               <nav className="flex flex-wrap gap-4 text-sm font-semibold">
                 <Link href="/huddles">{t.huddles}</Link>

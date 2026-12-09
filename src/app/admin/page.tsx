@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDict, rand } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
@@ -22,6 +23,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl">{t.admin}</h1>
+
+      <Link href="/admin/courses" className="card block no-underline hover:border-maroon">
+        <b className="text-xl">📚 Courses and lessons</b>
+        <p className="text-muted">Add modules, lessons, videos and PDFs for 3D Coaching, the Umpire course and more.</p>
+      </Link>
 
       <section className="card">
         <h2 className="text-xl mb-2">{t.approveEft}</h2>

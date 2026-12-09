@@ -23,7 +23,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
   const isPublic =
-    path === "/" || path.startsWith("/login") || path.startsWith("/signup") || path.startsWith("/forgot") ||
+    path === "/" || path.startsWith("/login") || path.startsWith("/signup") || path.startsWith("/forgot") || path.startsWith("/about") ||
     path.startsWith("/auth") || path.startsWith("/api/payfast") || path.startsWith("/membership");
 
   if (!data.user && !isPublic) {
