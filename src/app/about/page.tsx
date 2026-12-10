@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
+import FieldMotion from "@/components/FieldMotion";
 
 const copy = {
   en: {
@@ -25,6 +26,8 @@ const copy = {
     team: "Coach Riaan and Coach Aby lead the Academy, the courses and the Huddles.",
     verse: "\"I can do all this through him who gives me strength.\" Philippians 4:13",
     contact: "Questions? Email",
+    motionTitle: "Round the bases with us",
+    motionCaption: "Heart • Mind • Body. Trust the process.",
   },
   af: {
     title: "Oor Unplug Sports",
@@ -49,6 +52,8 @@ const copy = {
     team: "Coach Riaan en Coach Aby lei die Akademie, die kursusse en die Huddles.",
     verse: "\"Ek is tot alles in staat deur Christus wat my krag gee.\" Filippense 4:13",
     contact: "Vrae? E-pos",
+    motionTitle: "Hardloop saam met ons om die basisse",
+    motionCaption: "Hart • Gees • Liggaam. Vertrou die proses.",
   },
 };
 
@@ -66,6 +71,8 @@ export default async function AboutPage() {
           <p className="display text-maroon mt-2">{t.tagline}</p>
         </div>
       </header>
+
+      <FieldMotion title={c.motionTitle} caption={c.motionCaption} />
 
       <section className="space-y-2">
         <h2 className="text-2xl">{c.ideaTitle}</h2>
