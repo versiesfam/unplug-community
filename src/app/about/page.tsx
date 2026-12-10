@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
-import FieldMotion from "@/components/FieldMotion";
+import SiteField from "@/components/SiteField";
 
 const copy = {
   en: {
@@ -26,8 +26,6 @@ const copy = {
     team: "Coach Riaan and Coach Aby lead the Academy, the courses and the Huddles.",
     verse: "\"I can do all this through him who gives me strength.\" Philippians 4:13",
     contact: "Questions? Email",
-    motionTitle: "Round the bases with us",
-    motionCaption: "Heart • Mind • Body. Trust the process.",
   },
   af: {
     title: "Oor Unplug Sports",
@@ -52,9 +50,12 @@ const copy = {
     team: "Coach Riaan en Coach Aby lei die Akademie, die kursusse en die Huddles.",
     verse: "\"Ek is tot alles in staat deur Christus wat my krag gee.\" Filippense 4:13",
     contact: "Vrae? E-pos",
-    motionTitle: "Hardloop saam met ons om die basisse",
-    motionCaption: "Hart • Gees • Liggaam. Vertrou die proses.",
   },
+};
+
+// Base labels on the animated field link to these cards.
+const pillarIds: Record<string, string> = {
+  Heart: "heart", Mind: "mind", Body: "body", Hart: "heart", Gees: "mind", Liggaam: "body",
 };
 
 export default async function AboutPage() {
@@ -72,14 +73,14 @@ export default async function AboutPage() {
         </div>
       </header>
 
-      <FieldMotion title={c.motionTitle} caption={c.motionCaption} />
+      <SiteField />
 
       <section className="space-y-2">
         <h2 className="text-2xl">{c.ideaTitle}</h2>
         <p>{c.idea}</p>
         <div className="grid sm:grid-cols-3 gap-3 pt-2">
           {c.pillars.map(([name, text]) => (
-            <div key={name} className="card">
+            <div key={name} id={pillarIds[name] ?? undefined} className="card scroll-mt-6">
               <h3 className="text-xl text-maroon">{name}</h3>
               <p className="text-sm text-muted">{text}</p>
             </div>
