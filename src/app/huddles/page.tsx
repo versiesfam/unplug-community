@@ -22,6 +22,7 @@ export default async function HuddlesPage() {
   return (
     <div className="space-y-6">
       <div>
+        <Link href="/ministry">← Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
         <h1 className="text-3xl">✝ {t.huddles}</h1>
         <p className="text-muted max-w-prose mt-2">{t.huddleIntro}</p>
         <p className="text-sm mt-1 italic">Philippians 4:12–13</p>

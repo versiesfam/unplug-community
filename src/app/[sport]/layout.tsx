@@ -10,12 +10,14 @@ export default async function SportLayout({ children, params }: LayoutProps<"/[s
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2 border-b-2 border-line pb-3">
         <h1 className="text-3xl">{loc(sport, "name", locale)}</h1>
-        <nav className="flex gap-4 font-semibold">
+        <nav className="flex flex-wrap gap-x-4 gap-y-1 font-semibold">
           <Link href={`/${slug}`}>{t.community}</Link>
           <Link href={`/${slug}/classroom`}>{t.classroom}</Link>
           <Link href={`/${slug}/clubs`}>{locale === "af" ? "Klubs" : "Clubs"}</Link>
           <Link href={`/${slug}/academies`}>{locale === "af" ? "Akademies" : "Academies"}</Link>
+          <Link href={`/${slug}/leagues`}>{locale === "af" ? "Ligas" : "Leagues"}</Link>
           <Link href={`/${slug}/calendar`}>{t.calendar}</Link>
+          <Link href="/ministry">✝ Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
         </nav>
       </div>
       {children}

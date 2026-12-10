@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { kindOf } from "@/lib/groups";
 import { redirect } from "next/navigation";
 import { getDict, rand } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
@@ -72,14 +73,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </section>
 
       <section className="card space-y-3">
-        <h2 className="text-xl">Clubs and academies</h2>
+        <h2 className="text-xl">Clubs, academies and leagues</h2>
         <ul className="space-y-1">
           {(clubs ?? []).map((c) => {
             const sp = c.sport as unknown as { slug: string; name_en: string };
             const waiting = (c.club_members as { status: string }[]).filter((m) => m.status === "pending").length;
             return (
               <li key={`${sp.slug}-${c.slug}`}>
-                <Link href={`/${sp.slug}/clubs/${c.slug}`}>{c.kind === "academy" ? "🎓" : "🛡"} {c.name_en}</Link>{" "}
+                <Link href={`/${sp.slug}/clubs/${c.slug}`}>{kindOf(c.kind).icon} {c.name_en}</Link>{" "}
                 <span className="text-sm text-muted">({sp.name_en}){waiting > 0 && ` · ${waiting} waiting for approval`}</span>
               </li>
             );
@@ -93,6 +94,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <select name="kind" className="input !w-auto" defaultValue="club">
             <option value="club">Club</option>
             <option value="academy">Academy</option>
+            <option value="league">League</option>
           </select>
           <input name="name_en" className="input !w-auto" placeholder="Name (English)" required />
           <input name="name_af" className="input !w-auto" placeholder="Naam (Afrikaans)" />

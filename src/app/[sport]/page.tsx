@@ -48,8 +48,8 @@ export default async function SportFeed({ params, searchParams }: PageProps<"/[s
             {loc(s, "name", locale)} {s.members_only && "🔒"}
           </Link>
         ))}
-        <Link href="/huddles" className="block rounded px-2 py-1">✝ {t.huddles}</Link>
-        {([["club", "🛡", "Clubs", "Klubs"], ["academy", "🎓", "Academies", "Akademies"]] as const).map(([kind, icon, en, afName]) => {
+        <Link href="/ministry" className="block rounded px-2 py-1">✝ Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
+        {([["club", "🛡", "Clubs", "Klubs"], ["academy", "🎓", "Academies", "Akademies"], ["league", "🏆", "Leagues", "Ligas"]] as const).map(([kind, icon, en, afName]) => {
           const list = (clubs ?? []).filter((c) => c.kind === kind);
           if (!list.length) return null;
           return (
