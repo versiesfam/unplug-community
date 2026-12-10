@@ -69,7 +69,7 @@ export async function addClub(formData: FormData) {
     name_af: String(formData.get("name_af") || name),
     description_en: String(formData.get("description_en") || "") || null,
     join_policy: formData.get("join_policy") === "open" ? "open" : "approval",
-    kind: formData.get("kind") === "academy" ? "academy" : "club",
+    kind: ["academy", "league"].includes(String(formData.get("kind"))) ? String(formData.get("kind")) : "club",
     sort_order: 50,
   }).select("id").single();
   if (error) throw new Error(error.message);
