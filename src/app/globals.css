@@ -40,7 +40,7 @@ h1, h2, h3, .display {
 :focus-visible { outline: 3px solid var(--color-maroon); outline-offset: 2px; }
 
 /* Field motion (About page) */
-.fm { position: relative; margin-inline: 0; margin-bottom: 0; border-radius: 18px; overflow: hidden; background: var(--color-ink); color: #fff; }
+.fm { position: relative; margin-inline: 0; margin-top: 0; border-radius: 18px; overflow: hidden; background: var(--color-ink); color: #fff; }
 .fm-svg { display: block; width: 100%; height: auto; max-height: 340px; margin: 0 auto; padding-top: .75rem; }
 .fm-grass { fill: var(--color-grass); }
 .fm-fence { fill: none; stroke: #fff; stroke-opacity: .35; stroke-width: 3; }
