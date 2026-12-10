@@ -3,6 +3,7 @@ import { getDict, loc } from "@/lib/i18n";
 import { requireSport } from "@/lib/sport";
 import { joinClub } from "@/app/[sport]/clubs/actions";
 import { GROUP_KINDS, type GroupKind } from "@/lib/groups";
+import { ClubBadge } from "@/components/ClubBadge";
 
 export async function ClubList({ slug, kind }: { slug: string; kind: GroupKind }) {
   const { session, sport } = await requireSport(slug);
@@ -28,7 +29,7 @@ export async function ClubList({ slug, kind }: { slug: string; kind: GroupKind }
           const st = status.get(c.id);
           return (
             <li key={c.id} className="card space-y-2">
-              <Link href={`/${slug}/clubs/${c.slug}`} className="display text-xl no-underline">{k.icon} {loc(c, "name", locale)}</Link>
+              <Link href={`/${slug}/clubs/${c.slug}`} className="display text-xl no-underline flex items-center gap-2"><ClubBadge club={c} size={40} /> {loc(c, "name", locale)}</Link>
               <p className="text-sm text-muted">{loc(c, "description", locale)}</p>
               {st === "approved" && <Link href={`/${slug}/clubs/${c.slug}`} className="btn">{af ? "Maak oop" : "Open"}</Link>}
               {st === "pending" && <p className="text-sm font-semibold">⏳ {af ? "Wag vir goedkeuring" : "Waiting for approval"}</p>}

@@ -8,6 +8,7 @@ import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Avatar } from "@/components/Avatar";
 import { kindOf } from "@/lib/groups";
 import { FixturesBoard } from "@/components/FixturesBoard";
+import { ClubBadge } from "@/components/ClubBadge";
 
 type Member = { profile_id: string; role: string; status: string; profile: { full_name: string; avatar_url: string | null } | null };
 
@@ -37,7 +38,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
   if (!isIn) {
     return (
       <div className="card max-w-xl space-y-3">
-        <h2 className="text-2xl">{kindOf(club.kind).icon} {loc(club, "name", locale)}</h2>
+        <h2 className="text-2xl flex items-center gap-2"><ClubBadge club={club} size={44} /> {loc(club, "name", locale)}</h2>
         <p className="text-muted">{loc(club, "description", locale)}</p>
         {mine?.status === "pending" ? (
           <p className="font-semibold">⏳ {af ? "Jou versoek wag vir 'n klubleier se goedkeuring." : "Your request is waiting for a club leader to approve it."}</p>
@@ -79,7 +80,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
   return (
     <div className={`grid gap-6 ${fixturesView ? "md:grid-cols-[220px_1fr]" : "md:grid-cols-[220px_1fr_240px]"}`}>
       <aside className="space-y-1">
-        <p className="display text-lg px-2">{kindOf(club.kind).icon} {loc(club, "name", locale)}</p>
+        <p className="display text-lg px-2 flex items-center gap-2"><ClubBadge club={club} size={36} /> {loc(club, "name", locale)}</p>
         <Link href={base} className={`block rounded px-2 py-1 ${!active ? "bg-ink text-white" : ""}`}>{af ? "Alles" : "All"}</Link>
         {(spaces ?? []).map((s) => (
           <Link key={s.id} href={`${base}?space=${s.slug}`}
