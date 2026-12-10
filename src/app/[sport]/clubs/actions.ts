@@ -37,3 +37,25 @@ export async function manageMember(f: FormData) {
   else if (op === "member") await supabase.from("club_members").update({ role: "member" }).match(match);
   revalidatePath(s(f, "path"));
 }
+
+/** Staff and organisers: save scores for one fixture, per age group. Blank both scores to clear. RLS enforces who may. */
+export async function saveResults(f: FormData) {
+  const { supabase, user } = await me();
+  const fixtureId = s(f, "fixture_id");
+  const ages = s(f, "ages").split(",").filter(Boolean);
+  const num = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.min(99, Math.trunc(Number(v)))));
+  for (const age of ages) {
+    const home = num(s(f, `h_${age}`));
+    const away = num(s(f, `a_${age}`));
+    const note = s(f, `n_${age}`).trim() || null;
+    if (home === null && away === null && !note) {
+      await supabase.from("fixture_results").delete().eq("fixture_id", fixtureId).eq("age_group", age);
+    } else {
+      await supabase.from("fixture_results").upsert({
+        fixture_id: fixtureId, age_group: age, home_score: home, away_score: away, note,
+        updated_by: user.id, updated_at: new Date().toISOString(),
+      });
+    }
+  }
+  revalidatePath(s(f, "path"));
+}

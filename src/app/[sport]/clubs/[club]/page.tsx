@@ -7,6 +7,7 @@ import { joinClub, leaveClub, manageMember } from "../actions";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 import { Avatar } from "@/components/Avatar";
 import { kindOf } from "@/lib/groups";
+import { FixturesBoard } from "@/components/FixturesBoard";
 
 type Member = { profile_id: string; role: string; status: string; profile: { full_name: string; avatar_url: string | null } | null };
 
@@ -72,8 +73,11 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
     </form>
   );
 
+  const fixturesView = club.kind === "league" && active?.slug === "fixtures";
+  const canEditResults = staff || roles.includes("organiser");
+
   return (
-    <div className="grid md:grid-cols-[220px_1fr_240px] gap-6">
+    <div className={`grid gap-6 ${fixturesView ? "md:grid-cols-[220px_1fr]" : "md:grid-cols-[220px_1fr_240px]"}`}>
       <aside className="space-y-1">
         <p className="display text-lg px-2">{kindOf(club.kind).icon} {loc(club, "name", locale)}</p>
         <Link href={base} className={`block rounded px-2 py-1 ${!active ? "bg-ink text-white" : ""}`}>{af ? "Alles" : "All"}</Link>
@@ -84,7 +88,12 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
         <Link href={`/${slug}`} className="block rounded px-2 py-1 pt-3 text-sm">← {loc(sport, "name", locale)}</Link>
       </aside>
 
-      <section className="space-y-4">
+      <section className="space-y-4 min-w-0">
+        {fixturesView && (
+          <FixturesBoard supabase={supabase} clubId={club.id} base={base} div={typeof sp.div === "string" ? sp.div : undefined}
+            age={typeof sp.age === "string" ? sp.age : undefined} canEdit={canEditResults} locale={locale} />
+        )}
+        {fixturesView && <h3 className="text-lg pt-2">{af ? "Plasings" : "Posts"}</h3>}
         {postable.length > 0 && (active?.slug !== "announcements" || isLeader) && (
           <form action={createPost} className="card space-y-2">
             <input type="hidden" name="path" value={path} />
@@ -105,7 +114,7 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
         ))}
       </section>
 
-      <aside className="space-y-4">
+      <aside className={`space-y-4 ${fixturesView ? "md:col-start-2" : ""}`}>
         {isLeader && pending.length > 0 && (
           <div className="card space-y-2">
             <h3 className="font-semibold">{af ? "Wag vir goedkeuring" : "Waiting for approval"} ({pending.length})</h3>
