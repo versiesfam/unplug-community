@@ -10,9 +10,9 @@ export default async function CalendarPage({ params }: PageProps<"/[sport]/calen
   const { locale, t } = await getDict();
   const canCreate = roles.some((r) => ["admin", "moderator", "organiser"].includes(r));
   const { data: events } = await supabase.from("events")
-    .select("id,title,description,location,meeting_url,starts_at,members_only,event_rsvps(profile_id,status)")
+    .select("id,title,description,location,meeting_url,starts_at,ends_at,all_day,members_only,event_rsvps(profile_id,status)")
     .or(`sport_id.eq.${sport.id},sport_id.is.null`).is("huddle_id", null)
-    .gte("starts_at", new Date().toISOString()).order("starts_at").limit(50);
+    .gte("starts_at", new Date().toISOString()).order("starts_at").limit(200);
   const path = `/${slug}/calendar`;
 
   return (
