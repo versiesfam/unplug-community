@@ -3,16 +3,25 @@ import { rsvp } from "@/app/[sport]/actions";
 
 export type EventRow = {
   id: string; title: string; description: string | null; location: string | null; meeting_url: string | null;
-  starts_at: string; members_only: boolean; event_rsvps: { profile_id: string; status: string }[];
+  starts_at: string; ends_at?: string | null; all_day?: boolean; members_only: boolean; event_rsvps: { profile_id: string; status: string }[];
 };
 
 export function EventList({ events, me, path, t, locale }: {
   events: EventRow[]; me: string; path: string; t: Dict; locale: "en" | "af";
 }) {
   if (!events.length) return <p className="text-muted">{t.noEvents}</p>;
-  const fmt = new Intl.DateTimeFormat(locale === "af" ? "af-ZA" : "en-ZA", {
+  const lang = locale === "af" ? "af-ZA" : "en-ZA";
+  const fmt = new Intl.DateTimeFormat(lang, {
     weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Johannesburg",
   });
+  const fmtDay = new Intl.DateTimeFormat(lang, {
+    weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Johannesburg",
+  });
+  const when = (e: EventRow) => {
+    if (!e.all_day) return fmt.format(new Date(e.starts_at));
+    const start = fmtDay.format(new Date(e.starts_at));
+    return e.ends_at ? `${start} – ${fmtDay.format(new Date(e.ends_at))}` : start;
+  };
   return (
     <ul className="space-y-3">
       {events.map((e) => {
@@ -21,7 +30,7 @@ export function EventList({ events, me, path, t, locale }: {
         return (
           <li key={e.id} className="card flex flex-wrap gap-4 items-center">
             <div className="flex-1 min-w-60">
-              <p className="text-sm text-maroon font-semibold">{fmt.format(new Date(e.starts_at))}</p>
+              <p className="text-sm text-maroon font-semibold">{when(e)}</p>
               <h3 className="text-lg">{e.title} {e.members_only && "🔒"}</h3>
               {e.location && <p className="text-sm text-muted">📍 {e.location}</p>}
               {e.description && <p className="text-sm whitespace-pre-wrap">{e.description}</p>}
