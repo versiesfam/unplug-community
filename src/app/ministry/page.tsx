@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getDict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
 import { createPost } from "@/app/[sport]/actions";
+import { MinistryLogo } from "@/components/MinistryLogo";
 import { PostCard, POST_SELECT, type PostRow } from "@/components/PostCard";
 
 export default async function MinistryPage() {
@@ -28,7 +29,7 @@ export default async function MinistryPage() {
   return (
     <div className="space-y-6">
       <div className="border-b-2 border-line pb-3">
-        <h1 className="text-3xl">✝ Unplug {af ? "Bediening" : "Ministry"}</h1>
+        <h1 className="text-3xl flex items-center gap-2"><MinistryLogo size={44} /> Unplug {af ? "Bediening" : "Ministry"}</h1>
         <p className="text-muted max-w-prose mt-2">
           {af
             ? "Die Hart van die 3D-model: geloof, karakter en identiteit buite die telbord."
