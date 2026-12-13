@@ -1,3 +1,4 @@
+import { MinistryLogo } from "@/components/MinistryLogo";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
             {user && (
               <nav className="flex flex-wrap gap-4 text-sm font-semibold">
-                <Link href="/ministry">Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
+                <Link href="/ministry" className="inline-flex items-center gap-1"><MinistryLogo size={20} /> Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
                 <Link href="/members">{t.members}</Link>
                 <Link href="/leaderboard">{t.leaderboard}</Link>
                 <Link href="/membership">{t.membership}</Link>

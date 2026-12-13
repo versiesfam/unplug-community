@@ -1,3 +1,4 @@
+import { MinistryLogo } from "@/components/MinistryLogo";
 import Link from "next/link";
 import { getDict, loc } from "@/lib/i18n";
 import { requireSport } from "@/lib/sport";
@@ -48,7 +49,7 @@ export default async function SportFeed({ params, searchParams }: PageProps<"/[s
             {loc(s, "name", locale)} {s.members_only && "🔒"}
           </Link>
         ))}
-        <Link href="/ministry" className="block rounded px-2 py-1">✝ Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
+        <Link href="/ministry" className="flex items-center gap-1 rounded px-2 py-1"><MinistryLogo size={20} /> Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
         {([["club", "🛡", "Clubs", "Klubs"], ["academy", "🎓", "Academies", "Akademies"], ["league", "🏆", "Leagues", "Ligas"]] as const).map(([kind, icon, en, afName]) => {
           const list = (clubs ?? []).filter((c) => c.kind === kind);
           if (!list.length) return null;

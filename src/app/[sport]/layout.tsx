@@ -1,3 +1,4 @@
+import { MinistryLogo } from "@/components/MinistryLogo";
 import Link from "next/link";
 import { getDict, loc } from "@/lib/i18n";
 import { requireSport } from "@/lib/sport";
@@ -17,7 +18,7 @@ export default async function SportLayout({ children, params }: LayoutProps<"/[s
           <Link href={`/${slug}/academies`}>{locale === "af" ? "Akademies" : "Academies"}</Link>
           <Link href={`/${slug}/leagues`}>{locale === "af" ? "Ligas" : "Leagues"}</Link>
           <Link href={`/${slug}/calendar`}>{t.calendar}</Link>
-          <Link href="/ministry">✝ Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
+          <Link href="/ministry" className="inline-flex items-center gap-1"><MinistryLogo size={20} /> Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
         </nav>
       </div>
       {children}
