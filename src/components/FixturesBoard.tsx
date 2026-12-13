@@ -1,15 +1,22 @@
 import Link from "next/link";
-import { saveResults } from "@/app/[sport]/clubs/actions";
+import { saveResults, addDivision, addTeam, deleteTeam, addFixture, deleteFixture } from "@/app/[sport]/clubs/actions";
 import type { createClient } from "@/lib/supabase/server";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 type School = { name: string; logo_url: string | null };
 type Team = { id: string; number: number; slot: number | null; label: string | null; age_groups: string[]; note: string | null; school: School | null };
-type Division = { id: string; slug: string; name: string; gender: "girls" | "boys"; notes: string | null };
+type Gender = "girls" | "boys" | "women" | "men" | "mixed";
+type Division = { id: string; season: number; slug: string; name: string; gender: Gender; notes: string | null };
 type Result = { age_group: string; home_score: number | null; away_score: number | null; note: string | null };
-type Fixture = { id: string; play_date: string; home_team_id: string | null; away_team_id: string | null; fixture_results: Result[] };
+type Fixture = { id: string; play_date: string | null; home_team_id: string | null; away_team_id: string | null; fixture_results: Result[] };
 
-const AGES = ["U14", "U15", "U16", "U19"];
+const AGES = ["U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19", "U21", "U23", "Open", "Senior", "Masters"];
+const ageOrder = (a: string) => { const i = AGES.indexOf(a); return i < 0 ? AGES.length : i; };
+const GENDERS: { key: Gender; en: string; af: string }[] = [
+  { key: "girls", en: "Girls", af: "Meisies" }, { key: "boys", en: "Boys", af: "Seuns" },
+  { key: "women", en: "Women", af: "Dames" }, { key: "men", en: "Men", af: "Mans" }, { key: "mixed", en: "Mixed", af: "Gemeng" },
+];
+const genderName = (g: Gender, af: boolean) => { const x = GENDERS.find((y) => y.key === g); return x ? (af ? x.af : x.en) : g; };
 const teamName = (t: Team) => t.label ?? t.school?.name ?? `Team ${t.number}`;
 
 function Logo({ team, size = 28 }: { team: Team | null; size?: number }) {
@@ -62,32 +69,80 @@ function standings(teams: Team[], fixtures: Fixture[], age: string, side: (id: s
     h.p++; a.p++; h.rf += r.home_score; h.ra += r.away_score; a.rf += r.away_score; a.ra += r.home_score;
     if (r.home_score > r.away_score) { h.w++; a.l++; } else if (r.home_score < r.away_score) { a.w++; h.l++; } else { h.d++; a.d++; }
   }
-  return [...rows.values()].sort((x, y) => y.w - x.w || x.l - y.l || (y.rf - y.ra) - (x.rf - x.ra) || teamName(x.team).localeCompare(teamName(y.team)));
+  const pts = (r: Row) => 2 * r.w + r.d;
+  return [...rows.values()].sort((x, y) => pts(y) - pts(x) || y.w - x.w || x.l - y.l || (y.rf - y.ra) - (x.rf - x.ra) || teamName(x.team).localeCompare(teamName(y.team)));
 }
 
-export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit, locale }: {
-  supabase: Db; clubId: string; base: string; div?: string; age?: string; canEdit: boolean; locale: "en" | "af";
+export async function FixturesBoard({ supabase, clubId, base, season, div, age, canEdit, canManage, locale }: {
+  supabase: Db; clubId: string; base: string; season?: string; div?: string; age?: string; canEdit: boolean; canManage: boolean; locale: "en" | "af";
 }) {
   const af = locale === "af";
-  const { data: divsRaw } = await supabase.from("league_divisions").select("id,slug,name,gender,notes")
-    .eq("club_id", clubId).order("season", { ascending: false }).order("sort_order");
-  const divisions = (divsRaw ?? []) as Division[];
-  if (!divisions.length) return null;
-  const active = divisions.find((d) => d.slug === div) ?? divisions[0];
+  const [{ data: divsRaw }, { data: seasonsRaw }] = await Promise.all([
+    supabase.from("league_divisions").select("id,season,slug,name,gender,notes").eq("club_id", clubId).order("sort_order"),
+    supabase.from("league_seasons").select("season,notes").eq("club_id", clubId),
+  ]);
+  const allDivisions = (divsRaw ?? []) as Division[];
+  const seasonRows = (seasonsRaw ?? []) as { season: number; notes: string | null }[];
+  const seasons = [...new Set([...seasonRows.map((x) => x.season), ...allDivisions.map((d) => d.season)])].sort((a, b) => b - a);
+  if (!seasons.length) return null;
+  const seasonSel = seasons.includes(Number(season)) ? Number(season) : seasons[0];
+  const seasonNotes = seasonRows.find((x) => x.season === seasonSel)?.notes ?? null;
+  const divisions = allDivisions.filter((d) => d.season === seasonSel);
+  const active = divisions.find((d) => d.slug === div) ?? divisions[0] ?? null;
+  const href = (d?: string | null, a?: string | null, yr: number = seasonSel) =>
+    `${base}?space=fixtures&season=${yr}${d ? `&div=${d}` : ""}${a ? `&age=${a}` : ""}`;
 
-  const [{ data: teamsRaw }, { data: fxRaw }] = await Promise.all([
+  const seasonTabs = (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-muted w-14">{af ? "Seisoen" : "Season"}</span>
+      {seasons.map((yr) => <Tab key={yr} on={yr === seasonSel} to={href(null, null, yr)}>{yr}</Tab>)}
+    </div>
+  );
+  const addDivisionForm = canManage && (
+    <details className="card text-sm">
+      <summary className="cursor-pointer text-maroon font-semibold">{af ? `Voeg 'n liga by (${seasonSel})` : `Add a league (${seasonSel})`}</summary>
+      <form action={addDivision} className="flex flex-wrap gap-2 pt-2">
+        <input type="hidden" name="club_id" value={clubId} />
+        <input type="hidden" name="season" value={seasonSel} />
+        <input type="hidden" name="path" value={base} />
+        <input name="name" required className="input !w-auto flex-1 min-w-40" placeholder={af ? "Naam, bv. Dames A" : "Name, e.g. Ladies A"} />
+        <select name="gender" className="input !w-auto" defaultValue="women">
+          {GENDERS.map((g) => <option key={g.key} value={g.key}>{af ? g.af : g.en}</option>)}
+        </select>
+        <input name="notes" className="input !w-full" placeholder={af ? "Notas (opsioneel)" : "Notes (optional)"} />
+        <button className="btn">{af ? "Voeg by" : "Add"}</button>
+      </form>
+    </details>
+  );
+
+  if (!active) {
+    return (
+      <section className="space-y-4">
+        <div className="card space-y-3">{seasonTabs}</div>
+        <div className="card">
+          <h2 className="text-2xl">{seasonSel}</h2>
+          {seasonNotes && <p className="text-sm text-muted mt-1">{seasonNotes}</p>}
+          <p className="text-muted mt-2">{af ? "Nog geen wedstryde vir hierdie seisoen gelaai nie." : "No fixtures loaded for this season yet."}</p>
+        </div>
+        {addDivisionForm}
+      </section>
+    );
+  }
+
+  const [{ data: teamsRaw }, { data: fxRaw }, { data: schoolsRaw }] = await Promise.all([
     supabase.from("division_teams").select("id,number,slot,label,age_groups,note,school:schools(name,logo_url)")
       .eq("division_id", active.id).order("number"),
     supabase.from("fixtures").select("id,play_date,home_team_id,away_team_id,fixture_results(age_group,home_score,away_score,note)")
       .eq("division_id", active.id).order("play_date"),
+    canManage ? supabase.from("schools").select("id,name").order("name") : Promise.resolve({ data: [] }),
   ]);
+  const schools = (schoolsRaw ?? []) as { id: string; name: string }[];
   const teams = (teamsRaw ?? []) as unknown as Team[];
   const fixtures = (fxRaw ?? []) as unknown as Fixture[];
   const byId = new Map(teams.map((t) => [t.id, t]));
-  const divAges = AGES.filter((a) => teams.some((t) => t.age_groups.includes(a)));
+  const divAges = [...new Set(teams.flatMap((t) => t.age_groups))].sort((a, b) => ageOrder(a) - ageOrder(b) || a.localeCompare(b));
   const ageSel = divAges.includes(age ?? "") ? age! : null;
 
-  const href = (d: string, a?: string | null) => `${base}?space=fixtures&div=${d}${a ? `&age=${a}` : ""}`;
   // Teams that share a fixture slot (team.slot = another team's number) play its fixtures in their own age groups.
   const slotOf = (t: Team) => t.slot ?? t.number;
   const group = (id: string | null) => {
@@ -104,18 +159,15 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
   return (
     <section className="space-y-4">
       <div className="card space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted w-14">{af ? "Meisies" : "Girls"}</span>
-          {divisions.filter((d) => d.gender === "girls").map((d) => (
-            <Tab key={d.id} on={d.id === active.id} to={href(d.slug, ageSel)}>{d.name.replace("-League", "")}</Tab>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted w-14">{af ? "Seuns" : "Boys"}</span>
-          {divisions.filter((d) => d.gender === "boys").map((d) => (
-            <Tab key={d.id} on={d.id === active.id} to={href(d.slug, ageSel)}>{d.name.replace("-League", "")}</Tab>
-          ))}
-        </div>
+        {seasonTabs}
+        {GENDERS.filter((g) => divisions.some((d) => d.gender === g.key)).map((g) => (
+          <div key={g.key} className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted w-14">{af ? g.af : g.en}</span>
+            {divisions.filter((d) => d.gender === g.key).map((d) => (
+              <Tab key={d.id} on={d.id === active.id} to={href(d.slug, ageSel)}>{d.name.replace("-League", "")}</Tab>
+            ))}
+          </div>
+        ))}
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line">
           <span className="text-sm text-muted w-14 pt-2">{af ? "Ouderdom" : "Age"}</span>
           <div className="flex flex-wrap gap-2 pt-2">
@@ -126,7 +178,7 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
       </div>
 
       <div>
-        <h2 className="text-2xl">{active.name} · {active.gender === "girls" ? (af ? "Meisies" : "Girls") : (af ? "Seuns" : "Boys")}{ageSel && ` · ${ageSel}`}</h2>
+        <h2 className="text-2xl">{active.name} · {genderName(active.gender, af)} · {seasonSel}{ageSel && ` · ${ageSel}`}</h2>
         {active.notes && <p className="text-sm text-muted mt-1">{active.notes}</p>}
       </div>
 
@@ -142,9 +194,54 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
               </p>
               {t.note && <p className="text-xs text-muted mt-0.5">{t.note}</p>}
             </div>
+            {canManage && (
+              <form action={deleteTeam} className="ml-auto">
+                <input type="hidden" name="team_id" value={t.id} />
+                <input type="hidden" name="path" value={base} />
+                <button className="text-xs text-maroon underline" title={af ? "Verwyder span en sy wedstryde" : "Remove team and its fixtures"}>{af ? "Verwyder" : "Remove"}</button>
+              </form>
+            )}
           </div>
         ))}
       </div>
+
+      {canManage && (
+        <div className="space-y-2">
+          <details className="card text-sm">
+            <summary className="cursor-pointer text-maroon font-semibold">{af ? `Voeg 'n span by ${active.name}` : `Add a team to ${active.name}`}</summary>
+            <form action={addTeam} className="flex flex-wrap gap-2 pt-2">
+              <input type="hidden" name="division_id" value={active.id} />
+              <input type="hidden" name="path" value={base} />
+              <input name="label" className="input !w-auto flex-1 min-w-40" placeholder={af ? "Spannaam" : "Team name"} />
+              <select name="school_id" className="input !w-auto" defaultValue="">
+                <option value="">{af ? "Skool-logo (opsioneel)" : "School logo (optional)"}</option>
+                {schools.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+              <input name="age_groups" className="input !w-auto" defaultValue={divAges.join(", ") || "Open"} placeholder="U19, Open" title={af ? "Ouderdomsgroepe, geskei met kommas" : "Age groups, separated by commas"} />
+              <button className="btn">{af ? "Voeg by" : "Add"}</button>
+            </form>
+          </details>
+          {teams.length > 0 && (
+            <details className="card text-sm">
+              <summary className="cursor-pointer text-maroon font-semibold">{af ? "Voeg 'n wedstryd by" : "Add a fixture"}</summary>
+              <form action={addFixture} className="flex flex-wrap gap-2 pt-2">
+                <input type="hidden" name="division_id" value={active.id} />
+                <input type="hidden" name="path" value={base} />
+                <input name="play_date" type="date" required className="input !w-auto" defaultValue={`${seasonSel}-01-01`} />
+                {(["home_team_id", "away_team_id"] as const).map((n) => (
+                  <select key={n} name={n} className="input !w-auto" defaultValue="">
+                    <option value="">{n === "home_team_id" ? (af ? "Tuis: rus (bye)" : "Home: bye") : (af ? "Weg: rus (bye)" : "Away: bye")}</option>
+                    {teams.map((t) => <option key={t.id} value={t.id}>{t.number}. {teamName(t)}</option>)}
+                  </select>
+                ))}
+                <input name="note" className="input !w-auto flex-1 min-w-32" placeholder={af ? "Nota (bv. veld)" : "Note (e.g. venue)"} />
+                <button className="btn">{af ? "Voeg by" : "Add"}</button>
+              </form>
+            </details>
+          )}
+          {addDivisionForm}
+        </div>
+      )}
 
       {ageSel && (
         <div className="card overflow-x-auto">
@@ -153,7 +250,7 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
             <thead className="text-muted text-left">
               <tr><th className="py-1">#</th><th>{af ? "Span" : "Team"}</th><th className="text-center">P</th><th className="text-center">W</th>
                 <th className="text-center">D</th><th className="text-center">L</th><th className="text-center">{af ? "L+" : "RF"}</th>
-                <th className="text-center">{af ? "L−" : "RA"}</th><th className="text-center">+/−</th></tr>
+                <th className="text-center">{af ? "L−" : "RA"}</th><th className="text-center">+/−</th><th className="text-center">{af ? "Pte" : "Pts"}</th></tr>
             </thead>
             <tbody>
               {standings(teams, fixtures, ageSel, side).map((r, i) => (
@@ -163,6 +260,7 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
                   <td className="text-center">{r.p}</td><td className="text-center">{r.w}</td><td className="text-center">{r.d}</td>
                   <td className="text-center">{r.l}</td><td className="text-center">{r.rf}</td><td className="text-center">{r.ra}</td>
                   <td className="text-center">{r.rf - r.ra}</td>
+                  <td className="text-center font-semibold">{2 * r.w + r.d}</td>
                 </tr>
               ))}
             </tbody>
@@ -172,9 +270,10 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
 
       <div className="space-y-4">
         <h3 className="text-lg">{af ? "Wedstryde en uitslae" : "Fixtures and results"}</h3>
+        {dates.length === 0 && <p className="text-muted text-sm">{af ? "Nog geen wedstryde nie." : "No fixtures yet."}</p>}
         {dates.map((date) => (
-          <div key={date} className="space-y-2">
-            <p className="text-sm text-maroon font-semibold">{fmt.format(new Date(`${date}T00:00:00Z`))}</p>
+          <div key={date ?? "undated"} className="space-y-2">
+            <p className="text-sm text-maroon font-semibold">{date ? fmt.format(new Date(`${date}T00:00:00Z`)) : (af ? "Finale uitslae (datums nie aangeteken nie)" : "Final results (dates not recorded)")}</p>
             {shown.filter((f) => f.play_date === date).map((f) => {
               const sideTeams = (id: string | null) => ageSel ? [side(id, ageSel)].filter((t): t is Team => !!t) : group(id);
               const home = sideTeams(f.home_team_id), away = sideTeams(f.away_team_id);
@@ -222,6 +321,13 @@ export async function FixturesBoard({ supabase, clubId, base, div, age, canEdit,
                         <button className="btn">{af ? "Stoor" : "Save"}</button>
                       </form>
                     </details>
+                  )}
+                  {canManage && (
+                    <form action={deleteFixture} className="text-right">
+                      <input type="hidden" name="fixture_id" value={f.id} />
+                      <input type="hidden" name="path" value={base} />
+                      <button className="text-xs text-muted underline">{af ? "Verwyder wedstryd" : "Remove fixture"}</button>
+                    </form>
                   )}
                 </div>
               );

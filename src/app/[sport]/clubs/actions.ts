@@ -59,3 +59,67 @@ export async function saveResults(f: FormData) {
   }
   revalidatePath(s(f, "path"));
 }
+
+const slugify = (v: string) => v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "league";
+const ageList = (v: string) => [...new Set(v.split(/[,;]/).map((x) => x.trim()).filter(Boolean))];
+
+/** Staff: add a league division (e.g. "Ladies A") to a season. RLS enforces who may. */
+export async function addDivision(f: FormData) {
+  const { supabase } = await me();
+  const clubId = s(f, "club_id");
+  const season = Math.trunc(Number(s(f, "season")));
+  const name = s(f, "name").trim();
+  if (!name || !season) return;
+  const { data: existing } = await supabase.from("league_divisions").select("slug,sort_order").eq("club_id", clubId).eq("season", season);
+  const taken = new Set((existing ?? []).map((d) => d.slug));
+  let slug = slugify(name);
+  for (let i = 2; taken.has(slug); i++) slug = `${slugify(name)}-${i}`;
+  const sort = Math.max(0, ...(existing ?? []).map((d) => d.sort_order ?? 0)) + 1;
+  await supabase.from("league_divisions").insert({
+    club_id: clubId, season, slug, name, gender: s(f, "gender") || "mixed", notes: s(f, "notes").trim() || null, sort_order: sort,
+  });
+  revalidatePath(s(f, "path"));
+}
+
+/** Staff: add a team to a division. Age groups are typed with commas, e.g. "U19, Open". */
+export async function addTeam(f: FormData) {
+  const { supabase } = await me();
+  const divisionId = s(f, "division_id");
+  const label = s(f, "label").trim() || null;
+  const schoolId = s(f, "school_id") || null;
+  if (!label && !schoolId) return;
+  const ages = ageList(s(f, "age_groups"));
+  const { data: last } = await supabase.from("division_teams").select("number").eq("division_id", divisionId)
+    .order("number", { ascending: false }).limit(1).maybeSingle();
+  await supabase.from("division_teams").insert({
+    division_id: divisionId, number: (last?.number ?? 0) + 1, label, school_id: schoolId, age_groups: ages.length ? ages : ["Open"],
+  });
+  revalidatePath(s(f, "path"));
+}
+
+/** Staff: remove a team (its fixtures go with it). */
+export async function deleteTeam(f: FormData) {
+  const { supabase } = await me();
+  await supabase.from("division_teams").delete().eq("id", s(f, "team_id"));
+  revalidatePath(s(f, "path"));
+}
+
+/** Staff and organisers: add a fixture. Leave one side empty for a bye. */
+export async function addFixture(f: FormData) {
+  const { supabase } = await me();
+  const home = s(f, "home_team_id") || null;
+  const away = s(f, "away_team_id") || null;
+  const date = s(f, "play_date");
+  if (!date || (!home && !away) || home === away) return;
+  await supabase.from("fixtures").insert({
+    division_id: s(f, "division_id"), play_date: date, home_team_id: home, away_team_id: away, note: s(f, "note").trim() || null,
+  });
+  revalidatePath(s(f, "path"));
+}
+
+/** Staff and organisers: remove a fixture and its results. */
+export async function deleteFixture(f: FormData) {
+  const { supabase } = await me();
+  await supabase.from("fixtures").delete().eq("id", s(f, "fixture_id"));
+  revalidatePath(s(f, "path"));
+}
