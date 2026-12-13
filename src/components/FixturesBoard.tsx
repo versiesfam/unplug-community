@@ -8,7 +8,7 @@ type Team = { id: string; number: number; slot: number | null; label: string | n
 type Gender = "girls" | "boys" | "women" | "men" | "mixed";
 type Division = { id: string; season: number; slug: string; name: string; gender: Gender; notes: string | null };
 type Result = { age_group: string; home_score: number | null; away_score: number | null; note: string | null };
-type Fixture = { id: string; play_date: string; home_team_id: string | null; away_team_id: string | null; fixture_results: Result[] };
+type Fixture = { id: string; play_date: string | null; home_team_id: string | null; away_team_id: string | null; fixture_results: Result[] };
 
 const AGES = ["U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19", "U21", "U23", "Open", "Senior", "Masters"];
 const ageOrder = (a: string) => { const i = AGES.indexOf(a); return i < 0 ? AGES.length : i; };
@@ -69,7 +69,8 @@ function standings(teams: Team[], fixtures: Fixture[], age: string, side: (id: s
     h.p++; a.p++; h.rf += r.home_score; h.ra += r.away_score; a.rf += r.away_score; a.ra += r.home_score;
     if (r.home_score > r.away_score) { h.w++; a.l++; } else if (r.home_score < r.away_score) { a.w++; h.l++; } else { h.d++; a.d++; }
   }
-  return [...rows.values()].sort((x, y) => y.w - x.w || x.l - y.l || (y.rf - y.ra) - (x.rf - x.ra) || teamName(x.team).localeCompare(teamName(y.team)));
+  const pts = (r: Row) => 2 * r.w + r.d;
+  return [...rows.values()].sort((x, y) => pts(y) - pts(x) || y.w - x.w || x.l - y.l || (y.rf - y.ra) - (x.rf - x.ra) || teamName(x.team).localeCompare(teamName(y.team)));
 }
 
 export async function FixturesBoard({ supabase, clubId, base, season, div, age, canEdit, canManage, locale }: {
@@ -249,7 +250,7 @@ export async function FixturesBoard({ supabase, clubId, base, season, div, age, 
             <thead className="text-muted text-left">
               <tr><th className="py-1">#</th><th>{af ? "Span" : "Team"}</th><th className="text-center">P</th><th className="text-center">W</th>
                 <th className="text-center">D</th><th className="text-center">L</th><th className="text-center">{af ? "L+" : "RF"}</th>
-                <th className="text-center">{af ? "L−" : "RA"}</th><th className="text-center">+/−</th></tr>
+                <th className="text-center">{af ? "L−" : "RA"}</th><th className="text-center">+/−</th><th className="text-center">{af ? "Pte" : "Pts"}</th></tr>
             </thead>
             <tbody>
               {standings(teams, fixtures, ageSel, side).map((r, i) => (
@@ -259,6 +260,7 @@ export async function FixturesBoard({ supabase, clubId, base, season, div, age, 
                   <td className="text-center">{r.p}</td><td className="text-center">{r.w}</td><td className="text-center">{r.d}</td>
                   <td className="text-center">{r.l}</td><td className="text-center">{r.rf}</td><td className="text-center">{r.ra}</td>
                   <td className="text-center">{r.rf - r.ra}</td>
+                  <td className="text-center font-semibold">{2 * r.w + r.d}</td>
                 </tr>
               ))}
             </tbody>
@@ -270,8 +272,8 @@ export async function FixturesBoard({ supabase, clubId, base, season, div, age, 
         <h3 className="text-lg">{af ? "Wedstryde en uitslae" : "Fixtures and results"}</h3>
         {dates.length === 0 && <p className="text-muted text-sm">{af ? "Nog geen wedstryde nie." : "No fixtures yet."}</p>}
         {dates.map((date) => (
-          <div key={date} className="space-y-2">
-            <p className="text-sm text-maroon font-semibold">{fmt.format(new Date(`${date}T00:00:00Z`))}</p>
+          <div key={date ?? "undated"} className="space-y-2">
+            <p className="text-sm text-maroon font-semibold">{date ? fmt.format(new Date(`${date}T00:00:00Z`)) : (af ? "Finale uitslae (datums nie aangeteken nie)" : "Final results (dates not recorded)")}</p>
             {shown.filter((f) => f.play_date === date).map((f) => {
               const sideTeams = (id: string | null) => ageSel ? [side(id, ageSel)].filter((t): t is Team => !!t) : group(id);
               const home = sideTeams(f.home_team_id), away = sideTeams(f.away_team_id);
