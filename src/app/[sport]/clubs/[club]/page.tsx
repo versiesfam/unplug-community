@@ -91,7 +91,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
 
       <section className="space-y-4 min-w-0">
         {fixturesView && (
-          <FixturesBoard supabase={supabase} clubId={club.id} base={base} div={typeof sp.div === "string" ? sp.div : undefined}
+          <FixturesBoard supabase={supabase} clubId={club.id} base={base}
+            season={typeof sp.season === "string" ? sp.season : undefined} canManage={staff} div={typeof sp.div === "string" ? sp.div : undefined}
             age={typeof sp.age === "string" ? sp.age : undefined} canEdit={canEditResults} locale={locale} />
         )}
         {fixturesView && <h3 className="text-lg pt-2">{af ? "Plasings" : "Posts"}</h3>}
