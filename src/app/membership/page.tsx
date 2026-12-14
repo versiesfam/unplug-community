@@ -2,6 +2,13 @@ import Link from "next/link";
 import { getDict, loc, rand } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
 import { startPayment } from "./actions";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Membership and courses",
+  description: "Free community access, paid membership, the 3D Coaching course and the Softball Umpire course from Unplug Sports. Pay with PayFast or EFT.",
+  alternates: { canonical: "/membership" },
+};
 
 export default async function MembershipPage({ searchParams }: PageProps<"/membership">) {
   const { locale, t } = await getDict();

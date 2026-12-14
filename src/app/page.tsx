@@ -1,6 +1,33 @@
 import Link from "next/link";
 import { getDict, loc } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
+import { StructuredData } from "@/components/StructuredData";
+
+// Plain text that visitors and search engines see without logging in.
+const intro = {
+  en: {
+    title: "What you'll find in the community",
+    items: [
+      ["Softball and flag football", "A community feed for each sport, with spaces for coaching, umpiring, scoring and parents."],
+      ["The Classroom", "The 3D Coaching course (Heart • Mind • Body) and the Softball Umpire course, plus free intro lessons."],
+      ["Leagues, clubs and academies", "TSSA school league fixtures and results, TSA club league results, the Unplug League, Bulls Club and Unplug Academy."],
+      ["Events and calendar", "Tournaments, clinics, trials and live calls in one calendar."],
+      ["Unplug Ministry", "Weekly small-group Huddles on Christian faith and the Heart level of the 3D model."],
+    ],
+    from: "Run by Unplug Sports from Crafford Stadium, Rietondale, Pretoria. Led by Coach Riaan and Coach Aby. In English and Afrikaans.",
+  },
+  af: {
+    title: "Wat jy in die gemeenskap sal vind",
+    items: [
+      ["Sagtebal en vlagvoetbal", "'n Gemeenskapsvoer vir elke sport, met ruimtes vir afrigting, skeidsregters, telling en ouers."],
+      ["Die Klaskamer", "Die 3D Afrigtingskursus (Hart • Gees • Liggaam) en die Sagtebal Skeidsregterskursus, plus gratis inleidende lesse."],
+      ["Ligas, klubs en akademies", "TSSA skoleliga se wedstryde en uitslae, TSA klubliga se uitslae, die Unplug Liga, Bulls Klub en Unplug Akademie."],
+      ["Geleenthede en kalender", "Toernooie, klinieke, proewe en regstreekse oproepe in een kalender."],
+      ["Unplug Bediening", "Weeklikse klein groepe (Huddles) oor Christelike geloof en die Hart-vlak van die 3D-model."],
+    ],
+    from: "Bestuur deur Unplug Sports vanaf Crafford-stadion, Rietondale, Pretoria. Gelei deur Coach Riaan en Coach Aby. In Engels en Afrikaans.",
+  },
+};
 
 export default async function Home() {
   const { locale, t } = await getDict();
@@ -11,6 +38,7 @@ export default async function Home() {
 
   return (
     <div className="space-y-10">
+      <StructuredData />
       <section className="grid md:grid-cols-2 gap-8 items-center py-6">
         <div>
           <h1 className="text-4xl md:text-6xl">{t.welcome}</h1>
@@ -43,6 +71,21 @@ export default async function Home() {
             <span className="block text-muted mt-1">{t.huddleIntro}</span>
           </Link>
         </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl">{intro[locale].title}</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {intro[locale].items.map(([name, text]) => (
+            <div key={name} className="card">
+              <h3 className="text-xl text-maroon">{name}</h3>
+              <p className="text-sm text-muted mt-1">{text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-muted">
+          {intro[locale].from} <Link href="/about">{locale === "af" ? "Lees meer oor ons" : "Read more about us"}</Link>
+        </p>
       </section>
     </div>
   );

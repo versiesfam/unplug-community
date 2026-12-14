@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import { signup } from "@/app/auth/actions";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Join the community",
+  description: "Create a free Unplug Sports Community account as a player, parent, coach, umpire or scorer.",
+  alternates: { canonical: "/signup" },
+};
 
 const ROLES = {
   en: { player: "Player", parent: "Parent", coach: "Coach", umpire: "Umpire", scorer: "Scorer" },
