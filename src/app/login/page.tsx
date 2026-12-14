@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import { login } from "@/app/auth/actions";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: true } };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { t, locale } = await getDict();

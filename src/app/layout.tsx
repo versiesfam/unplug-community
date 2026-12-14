@@ -6,11 +6,33 @@ import { getDict } from "@/lib/i18n";
 import { getSession, isConfigured } from "@/lib/session";
 import { setLocale, signOut } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Unplug Sports Community",
-  description: "Play for the love of the game! Softball and flag football community for South Africa.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} | Softball and flag football in South Africa`, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "softball South Africa", "sagtebal", "flag football South Africa", "vlagvoetbal", "softball community",
+    "softball coaching course", "softball umpire course", "TSSA softball", "TSA softball", "Pretoria softball",
+    "3D Coaching", "Unplug Sports", "Unplug Academy", "Bulls Club softball",
+  ],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} | Softball and flag football in South Africa`,
+    description: SITE_DESCRIPTION,
+    locale: "en_ZA",
+    alternateLocale: ["af_ZA"],
+    images: [{ url: "/logo.png", width: 500, height: 500, alt: "Unplug Sports logo" }],
+  },
+  twitter: { card: "summary", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/logo.png"] },
   manifest: "/manifest.webmanifest",
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#16224f", width: "device-width", initialScale: 1 };

@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import SiteField from "@/components/SiteField";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About Unplug Sports",
+  description:
+    "The Softball Hive of South Africa. Since 2021 Unplug Sports has documented, developed and connected South African softball from Crafford Stadium, Pretoria, coaching through the 3D model: Heart, Mind and Body.",
+  alternates: { canonical: "/about" },
+  openGraph: { url: "/about", title: "About Unplug Sports" },
+};
 
 const copy = {
   en: {
