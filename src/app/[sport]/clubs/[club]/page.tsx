@@ -9,6 +9,12 @@ import { Avatar } from "@/components/Avatar";
 import { kindOf } from "@/lib/groups";
 import { FixturesBoard } from "@/components/FixturesBoard";
 import { ClubBadge } from "@/components/ClubBadge";
+import { EmbeddedPage } from "@/components/EmbeddedPage";
+
+/** Tabs that show a stand-alone page from /public exactly as supplied, keyed by "club/space". */
+const EMBEDS: Record<string, { src: string; title: string }> = {
+  "tsa/spring-2026": { src: "/leagues/tsa-clubs-spring-2026.html", title: "TSA Clubs Spring 2026" },
+};
 
 type Member = { profile_id: string; role: string; status: string; profile: { full_name: string; avatar_url: string | null } | null };
 
@@ -74,7 +80,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
     </form>
   );
 
-  const fixturesView = club.kind === "league" && active?.slug === "fixtures";
+  const embed = active ? EMBEDS[`${clubSlug}/${active.slug}`] : undefined;
+  const fixturesView = (club.kind === "league" && active?.slug === "fixtures") || !!embed;
   const canEditResults = staff || roles.includes("organiser");
 
   return (
@@ -90,7 +97,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
       </aside>
 
       <section className="space-y-4 min-w-0">
-        {fixturesView && (
+        {embed && <EmbeddedPage src={embed.src} title={embed.title} />}
+        {fixturesView && !embed && (
           <FixturesBoard supabase={supabase} clubId={club.id} base={base}
             season={typeof sp.season === "string" ? sp.season : undefined} canManage={staff} div={typeof sp.div === "string" ? sp.div : undefined}
             age={typeof sp.age === "string" ? sp.age : undefined} canEdit={canEditResults} locale={locale} />
