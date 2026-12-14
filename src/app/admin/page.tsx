@@ -3,7 +3,7 @@ import { kindOf } from "@/lib/groups";
 import { redirect } from "next/navigation";
 import { getDict, rand } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
-import { confirmEft, addSport, setRole, addClub } from "./actions";
+import { confirmEft, addSport, setRole, addClub, resendConsentEmail } from "./actions";
 
 const ROLES = ["player", "parent", "coach", "umpire", "scorer", "organiser", "moderator", "admin"];
 
@@ -13,13 +13,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const { t } = await getDict();
   const q = String((await searchParams).q ?? "").replace(/[%,()]/g, "").trim();
   const db = session.supabase;
-  const [{ data: pending }, { data: sports }, { data: people }, { data: clubs }] = await Promise.all([
+  const [{ data: pending }, { data: sports }, { data: people }, { data: clubs }, { data: consents }] = await Promise.all([
     db.from("payments").select("id, reference, amount_cents, created_at, profile:profiles(full_name), product:products(name_en)")
       .eq("method", "eft").eq("status", "pending").order("created_at"),
     db.from("sports").select("*").order("sort_order"),
     q ? db.from("profiles").select("id, full_name, profile_roles(role)").ilike("full_name", `%${q}%`).limit(20)
       : Promise.resolve({ data: [] as { id: string; full_name: string; profile_roles: { role: string }[] }[] }),
     db.from("clubs").select("slug, name_en, kind, sport:sports(slug, name_en), club_members(status)").order("sort_order"),
+    db.from("guardian_requests").select("id, child_name, parent_name, parent_email, parent_id, created_at")
+      .eq("status", "pending").order("created_at"),
   ]);
 
   return (
@@ -43,6 +45,23 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               <form action={confirmEft}>
                 <input type="hidden" name="payment_id" value={p.id} />
                 <button className="btn">{t.confirm}</button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card">
+        <h2 className="text-xl mb-2">Under-18 members waiting for a parent</h2>
+        {!consents?.length && <p className="text-muted">—</p>}
+        <ul className="divide-y divide-line">
+          {(consents ?? []).map((c) => (
+            <li key={c.id} className="py-2 flex flex-wrap gap-3 items-center">
+              <b className="w-48">{c.child_name}</b>
+              <span className="flex-1 text-sm">{c.parent_name} · {c.parent_email} {c.parent_id ? "(has an account)" : "(no account yet)"} · {String(c.created_at).slice(0, 10)}</span>
+              <form action={resendConsentEmail}>
+                <input type="hidden" name="request_id" value={c.id} />
+                <button className="btn btn-ghost !py-1">Resend email</button>
               </form>
             </li>
           ))}

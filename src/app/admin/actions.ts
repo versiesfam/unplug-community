@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { fulfilPayment } from "@/lib/entitlements";
+import { headers } from "next/headers";
+import { emailParent } from "@/lib/consent";
+import { getLocale } from "@/lib/i18n";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -56,6 +59,14 @@ export async function approveGuardian(formData: FormData) {
   const db = createServiceClient();
   await db.from("guardian_links").update({ approved: true })
     .eq("parent_id", String(formData.get("parent_id"))).eq("child_id", String(formData.get("child_id")));
+  revalidatePath("/admin");
+}
+
+export async function resendConsentEmail(formData: FormData) {
+  await requireAdmin();
+  const h = await headers();
+  const origin = h.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? `https://${h.get("host")}`;
+  await emailParent(String(formData.get("request_id")), origin, await getLocale());
   revalidatePath("/admin");
 }
 
