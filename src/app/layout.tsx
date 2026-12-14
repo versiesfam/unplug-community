@@ -28,9 +28,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     locale: "en_ZA",
     alternateLocale: ["af_ZA"],
-    images: [{ url: "/logo.png", width: 500, height: 500, alt: "Unplug Sports logo" }],
+    images: [{ url: "/logo-og.png", width: 500, height: 500, alt: "Unplug Sports logo" }],
   },
-  twitter: { card: "summary", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/logo.png"] },
+  twitter: { card: "summary", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/logo-og.png"] },
   manifest: "/manifest.webmanifest",
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
