@@ -66,8 +66,8 @@ export async function resendConsentEmail(formData: FormData) {
   await requireAdmin();
   const h = await headers();
   const origin = h.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? `https://${h.get("host")}`;
-  await emailParent(String(formData.get("request_id")), origin, await getLocale());
-  revalidatePath("/admin");
+  const mailError = await emailParent(String(formData.get("request_id")), origin, await getLocale());
+  redirect(`/admin?mail=${encodeURIComponent(mailError ?? "ok")}`);
 }
 
 export async function addClub(formData: FormData) {

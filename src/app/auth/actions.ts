@@ -56,10 +56,14 @@ export async function signup(formData: FormData) {
 
   // The database made a parent request for this under-18 sign-up: email the parent.
   if (minor && data.user && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const { data: req } = await createServiceClient().from("guardian_requests")
+    const { data: req, error: reqError } = await createServiceClient().from("guardian_requests")
       .select("id").eq("child_id", data.user.id).eq("status", "pending").maybeSingle();
-    if (req) await emailParent(req.id, origin, locale);
-  }
+    if (reqError) console.error("signup: guardian request lookup failed", reqError);
+    if (req) {
+      const mailError = await emailParent(req.id, origin, locale);
+      if (mailError) console.error("signup: parent email not sent:", mailError);
+    } else console.error("signup: no pending guardian request for", data.user.id);
+  } else if (minor) console.error("signup: parent email skipped, SUPABASE_SERVICE_ROLE_KEY missing");
   redirect(minor ? "/login?checkEmail=1&minor=1" : "/login?checkEmail=1");
 }
 
