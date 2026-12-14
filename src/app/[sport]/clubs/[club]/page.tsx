@@ -14,6 +14,9 @@ import { EmbeddedPage } from "@/components/EmbeddedPage";
 /** Tabs that show a stand-alone page from /public exactly as supplied, keyed by "club/space". */
 const EMBEDS: Record<string, { src: string; title: string }> = {
   "tsa/spring-2026": { src: "/leagues/tsa-clubs-spring-2026.html", title: "TSA Clubs Spring 2026" },
+  "bulls-club/roster": { src: "/clubs/bulls-club/stats/roster.html", title: "Bulls Roster" },
+  "bulls-club/diamond": { src: "/clubs/bulls-club/stats/diamond.html", title: "Bulls 1 Diamond" },
+  "bulls-club/leaderboard": { src: "/clubs/bulls-club/stats/diamond.html#leaders", title: "Bulls 1 Leaderboards" },
 };
 
 type Member = { profile_id: string; role: string; status: string; profile: { full_name: string; avatar_url: string | null } | null };
