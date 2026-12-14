@@ -16,9 +16,10 @@ function details(i){
  const long=['pitcher','catcher','first base','second base','third base','shortstop','left field','centre field','right field']
  const primaryName=long[pos.indexOf(primary)]
  const plural=(v,s)=>v+' '+s+(+v===1?'':'s')
- const highlight=a[23]?'A home run and '+plural(a[32]||0,'run')+' batted in':pitch[i]?plural(pitch[i][3],'strikeout')+' in the circle':+a[19]?plural(a[19],'hit')+' in '+plural(a[18],'at-bat'):+a[27]?plural(a[27],'walk')+' and '+plural(a[33]||0,'run')+' scored':plural(a[16],'game')+' for the Bulls'
- const intro='Now representing Bulls One, '+(i===0?'number thirty-three, ':'')+name+'! '+highlight+' this season. Let’s hear it for '+first+'!'
- const art=i===0?'<div class="demo33"><img src="portrait.png" alt="Ailani demo portrait"><strong>ABYGALE<br>VERSFELD</strong></div><button id="edition33">Show cartoon</button><p class="fine" style="text-align:center">Ailani demo artwork</p>':'<img class="crest" src="bulls.png" alt="Bulls Softball">'
+ const highlight=!a[16]?'On the Bulls roster':a[23]?'A home run and '+plural(a[32]||0,'run')+' batted in':pitch[i]?plural(pitch[i][3],'strikeout')+' in the circle':+a[19]?plural(a[19],'hit')+' in '+plural(a[18],'at-bat'):+a[27]?plural(a[27],'walk')+' and '+plural(a[33]||0,'run')+' scored':plural(a[16],'game')+' for the Bulls'
+ const intro='Now representing '+teamLabel+', '+(numbers[i]!=null?'number '+numbers[i]+', ':'')+name+'! '+highlight+' this season. Let’s hear it for '+first+'!'
+ const asset=teamId===1&&({'Zelmarie vd Walt':'zelmarie-14','Chante Prollius':'chante-7'})[name]
+ const art=asset?`<div class="demo33 playerArt"><img src="${asset}.png" alt="${name} cartoon"></div><button id="edition33">Show photo</button>`:`<div class="demo33 shared"><div class="headshot"><img src="portrait.png" alt="Ailani placeholder"></div><b>${numberTag(i)}</b><strong>${name.toUpperCase()}</strong></div><button id="edition33">Show cartoon</button><p class="fine" style="text-align:center">Ailani placeholder • ${teamLabel}</p>`
  function show(page,auto=false){
   stop()
   $('info').innerHTML='<nav>'+['Profile','Intro','Stats & replay'].map((s,j)=>'<button aria-current="'+(j===page)+'">'+s+'</button>').join('')+'<button id="soundtrack" aria-pressed="'+broadcast.on+'">'+(broadcast.on?'Sound on':'Sound off')+'</button></nav><div id="screen"></div>'
@@ -32,25 +33,42 @@ function details(i){
   }
   $('detail').scrollTop=0
   if(page===2){replay();return}
-  $('screen').innerHTML='<div class="feature"><div>'+art+'</div><div><small>BULLS 1 &nbsp; / &nbsp; 2026 '+(i===0?' &nbsp; / &nbsp; #33':'')+'</small><h2>'+name+'</h2>'+(page===0?
-  '<p>Most innings at '+primaryName+' this season</p><div class="chips">'+innings.map((n,j)=>n?'<span><b>'+pos[j]+'</b> · '+n+' IP</span>':'').join('')+'</div><p>'+a[16]+' games &nbsp; • &nbsp; '+a[17]+' plate appearances</p><p class="fine">Turn on sound for walk-up music, commentary and the Bulls crowd.</p>':
+  $('screen').innerHTML='<div class="feature"><div>'+art+'</div><div><small>'+teamLabel.toUpperCase()+' &nbsp; / &nbsp; 2026 '+numberTag(i)+'</small><h2>'+name+'</h2>'+(page===0?
+  '<p>'+(innings.some(Boolean)?'Most innings at '+primaryName+' this season':'No defensive innings listed')+'</p><div class="chips">'+innings.map((n,j)=>n?'<span><b>'+pos[j]+'</b> · '+n+' IP</span>':'').join('')+'</div><p>'+(a[16]||'—')+' games &nbsp; • &nbsp; '+(a[17]||'—')+' plate appearances</p><p class="fine">Turn on sound for walk-up music, commentary and the Bulls crowd.</p>':
   '<blockquote>'+intro.replace(highlight,'<em>'+highlight+'</em>')+'</blockquote>')+
   '<div class="transport"><button class="primary" id="advance">'+(page?'Watch highlights':'Player intro')+' →</button>'+(auto?'<button id="hold">Pause</button>':'')+'</div></div></div>'
+  if(numbers[i]==null&&page===0){
+   $('edition33').parentNode.insertAdjacentHTML('beforeend','<form id="numberForm"><label>Jersey pending <input required pattern="[0-9]{1,2}" inputmode="numeric" aria-label="Jersey number" maxlength="2"></label><button>Save locally</button></form>')
+   $('numberForm').onfocusin=()=>hold()
+   $('numberForm').onsubmit=e=>{
+    e.preventDefault()
+    const v=e.target.querySelector('input').value
+    try{localStorage.setItem('bulls-2026-'+teamId+'-'+names[i],v);location.href='?team='+teamId+'#field';location.reload()}catch{e.target.textContent='Browser storage unavailable'}
+   }
+  }
   $('advance').onclick=()=>show(page+1,auto)
   function hold(){broadcast.clear();clearTimeout(timer);$('hold')?.remove()}
   if($('hold'))$('hold').onclick=hold
   if(!page)broadcast.music(i)
   else broadcast.speak(intro,1.09)
-  if(i===0)$('edition33').onclick=()=>{hold();const image=document.querySelector('.demo33 img'),toon=image.getAttribute('src')==='portrait.png';image.src=toon?'cartoon.png':'portrait.png';$('edition33').textContent=toon?'Show portrait':'Show cartoon'}
+  if(asset)$('edition33').onclick=()=>{
+   hold()
+   const image=document.querySelector('.playerArt img'),photo=image.src.endsWith('.png')
+   image.src=asset+(photo?'.jpg':'.png')
+   image.alt=name+(photo?' photo':' cartoon')
+   $('edition33').textContent=photo?'Show cartoon':'Show photo'
+  }
+  else $('edition33').onclick=()=>{hold();const image=document.querySelector('.demo33 img'),toon=image.getAttribute('src')==='portrait.png';image.src=toon?'cartoon.png':'portrait.png';$('edition33').textContent=toon?'Show portrait':'Show cartoon'}
   if(auto)timer=setTimeout(()=>show(page+1,true),page?(broadcast.on?10500:6400):4600)
  }
  function replay(){
   const html=stats('Batting','G PA AB H 1B 2B 3B HR GDP SF SH BB HP SB CS K RBI R AVG SLG OB%',a.slice(16))+stats('Fielding','PO A E DP/TP AVG',a.slice(10,15))+(pitch[i]?stats('Pitching','IP Pitches BB K ER ERA',pitch[i]):'')+(catchers[i]?stats('Catching','ICT BF PB AVG',catchers[i]):'')
-  $('screen').innerHTML='<div class="reel"><canvas id="park" width="1200" height="1080" role="img" aria-label="Animated batting outcomes on the Bulls diamond"></canvas><div><small>BULLS 1 • 2026</small><h2>'+name+(i===0?' #33':'')+'</h2><div id="call" aria-live="polite"></div><small id="counter"></small><progress id="progress" max="'+events.length+'"></progress><div id="score">'+outcomes.map((s,k)=>{let count=events.filter(e=>e.k===k).length;return '<button '+(count?'':'disabled')+'><strong>'+count+'</strong>'+s+'</button>'}).join('')+'</div><div class="transport"><button id="pause"></button><button id="again">↻ All</button><button id="rate">'+speed+'×</button><button id="numbers">Box score ↓</button></div><p class="fine">Choose a total to replay that category. Plays are grouped by result. Paths are illustrative and cover selected outcomes only.</p></div></div><details id="box"><summary>Full 2026 season statistics</summary>'+html+'<p>— indicates a blank report cell. Empty batting counts are shown as zero in the replay.</p></details>'
+  if(!events.length){$('screen').innerHTML='<div id="box"><h2>'+name+' '+numberTag(i)+'</h2><p>No replayable batting outcomes in this report.</p>'+html+'</div>';return}
+  $('screen').innerHTML='<div class="reel"><canvas id="park" width="1200" height="1080" role="img" aria-label="Animated batting outcomes on the Bulls diamond"></canvas><div><small>'+teamLabel.toUpperCase()+' • 2026</small><h2>'+name+(' '+numberTag(i))+'</h2><div id="call" aria-live="polite"></div><small id="counter"></small><progress id="progress" max="'+events.length+'"></progress><div id="score">'+outcomes.map((s,k)=>{let count=events.filter(e=>e.k===k).length;return '<button '+(count?'':'disabled')+'><strong>'+count+'</strong>'+s+'</button>'}).join('')+'</div><div class="transport"><button id="pause"></button><button id="again">↻ All</button><button id="rate">'+speed+'×</button><button id="numbers">Box score ↓</button></div><p class="fine">Choose a total to replay that category. Plays are grouped by result. Paths are illustrative and cover selected outcomes only.</p></div></div><details id="box"><summary>Full 2026 season statistics</summary>'+html+'<p>— indicates a blank report cell. Empty batting counts are shown as zero in the replay.</p></details>'
   $('numbers').onclick=()=>{$('box').open=true;$('box').scrollIntoView({block:'start'})}
   const buttons=[...document.querySelectorAll('#score button')]
   let queue,index,elapsed,last,playing,done,called
-  const paint=makePark($('park'),first,i===0?'33':'B')
+  const paint=makePark($('park'),first,String(numbers[i]??'B'))
   function announce(){
    called=false
    let {k,n,total}=queue[index]
@@ -168,8 +186,8 @@ function makePark(canvas,first,jersey){
   label(ms<470?'THE PITCH…':calls[k].toUpperCase(),300,523,25,k===5?'#ff9487':gold)
  }
 }
-if(location.hash==='#abygale'){$('enter').click();details(0)}
-if(location.hash==='#broadcast'){
+if(teamId===1&&location.hash==='#abygale'){$('enter').click();details(0)}
+if(teamId===1&&location.hash==='#broadcast'){
  $('enter').innerHTML='<img src="bulls.png" alt="Bulls Softball"><h1>ABYGALE #33</h1>▶ START BROADCAST WITH SOUND'
  $('enter').onclick=()=>{
   if(!broadcast.on)broadcast.toggle()

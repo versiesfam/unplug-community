@@ -24,3 +24,12 @@
 #boards p{line-height:1.55}
 body:has(#boards:not([hidden])) main section,body:has(#boards:not([hidden])) #play{display:none}
 @media(max-width:620px){.leaders button{flex-basis:42%;padding:10px}.categories button{padding:7px;font-size:13px}#boards td,#boards th{padding:9px 6px;font-size:13px}#boards .person button{white-space:normal;width:105px}#boards .person{max-width:120px}}
+.teamLink{border:1px solid #376587;color:#a0defb;padding:10px 14px;font-weight:bold;text-decoration:none;border-radius:10px}
+.teamLink[aria-current=true]{color:#ffe789;border-color:#ffe789}
+.shared{container-type:inline-size;background:linear-gradient(145deg,#206599,#031531)}
+.shared .headshot{height:74%;overflow:hidden;position:relative}
+.shared .headshot img{width:200%;height:auto;position:absolute;left:-50%;top:-7%}
+.shared>b{position:absolute;top:59%;left:0;right:0;text-align:center;color:#ffe789;background:linear-gradient(transparent,#05162a 50%);font:italic 1000 24cqw Arial}
+#info .shared strong{padding:0 2%;font-size:8.5cqw;line-height:1.08;overflow-wrap:anywhere}
+#numberForm{font-size:13px;text-align:center}#numberForm input{width:65px;padding:7px}#numberForm button{color:#89eaff}
+.shared .headshot img{left:-58%}.shared .headshot{background:#071a30}

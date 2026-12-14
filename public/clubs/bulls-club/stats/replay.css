@@ -40,3 +40,4 @@
 #info #soundtrack{margin-left:auto;border:1px solid #56accc;color:#9aeaff}
 #info #soundtrack[aria-pressed=true]{background:#ffe557;color:#03152b;border-color:#ffe557}
 @media(max-width:540px){#info nav{display:grid;grid-template-columns:repeat(3,1fr);padding-right:68px}#info nav button{white-space:nowrap;padding:8px 4px}#info #soundtrack{grid-column:1/-1;width:100%}}
+.demo33.playerArt img{width:100%;height:100%;object-fit:contain;object-position:center}
