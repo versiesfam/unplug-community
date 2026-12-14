@@ -35,6 +35,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <p className="text-muted">Add modules, lessons, videos and PDFs for 3D Coaching, the Umpire course and more.</p>
       </Link>
 
+      <Link href="/admin/directory" className="card block no-underline hover:border-maroon">
+        <b className="text-xl">📒 Directory</b>
+        <p className="text-muted">Add and edit the public softball directory: clubs, leagues, schools, venues and associations.</p>
+      </Link>
+
       <section className="card">
         <h2 className="text-xl mb-2">{t.approveEft}</h2>
         {!pending?.length && <p className="text-muted">—</p>}
