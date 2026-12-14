@@ -11,7 +11,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const session = await getSession();
   if (!session?.user || !session.roles.includes("admin")) redirect("/");
   const { t } = await getDict();
-  const q = String((await searchParams).q ?? "").replace(/[%,()]/g, "").trim();
+  const sp = await searchParams;
+  const q = String(sp.q ?? "").replace(/[%,()]/g, "").trim();
+  const mailResult = typeof sp.mail === "string" ? sp.mail : "";
   const db = session.supabase;
   const [{ data: pending }, { data: sports }, { data: people }, { data: clubs }, { data: consents }] = await Promise.all([
     db.from("payments").select("id, reference, amount_cents, created_at, profile:profiles(full_name), product:products(name_en)")
@@ -53,6 +55,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <section className="card">
         <h2 className="text-xl mb-2">Under-18 members waiting for a parent</h2>
+        {mailResult === "ok" && <p className="text-grass mb-2">Email sent.</p>}
+        {mailResult && mailResult !== "ok" && <p className="text-maroon mb-2">Email not sent: {mailResult}</p>}
         {!consents?.length && <p className="text-muted">—</p>}
         <ul className="divide-y divide-line">
           {(consents ?? []).map((c) => (

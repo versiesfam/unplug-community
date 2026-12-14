@@ -4,9 +4,9 @@ import nodemailer from "nodemailer";
 export const mailConfigured = () =>
   Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
-/** Sends one email. Returns false (and never throws) when SMTP is not set up or sending fails. */
-export async function sendMail(to: string, subject: string, text: string, html: string) {
-  if (!mailConfigured()) return false;
+/** Sends one email. Never throws: returns null when sent, otherwise the reason it wasn't. */
+export async function sendMail(to: string, subject: string, text: string, html: string): Promise<string | null> {
+  if (!mailConfigured()) return "SMTP_HOST, SMTP_USER or SMTP_PASS is not set in Vercel";
   const port = Number(process.env.SMTP_PORT || 465);
   try {
     const transport = nodemailer.createTransport({
@@ -19,9 +19,9 @@ export async function sendMail(to: string, subject: string, text: string, html: 
       from: process.env.SMTP_FROM || `Unplug Sports Community <${process.env.SMTP_USER}>`,
       to, subject, text, html,
     });
-    return true;
+    return null;
   } catch (e) {
     console.error("sendMail failed", e);
-    return false;
+    return `SMTP error: ${e instanceof Error ? e.message : String(e)}`;
   }
 }

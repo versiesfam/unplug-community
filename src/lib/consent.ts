@@ -18,12 +18,18 @@ export const consentText = (child: string, af: boolean) =>
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** Emails the parent on a guardian request. Returns true if the email went out. */
-export async function emailParent(requestId: string, origin: string, locale: Locale) {
+/** Emails the parent on a guardian request. Returns null when sent, otherwise the reason it wasn't. */
+export async function emailParent(requestId: string, origin: string, locale: Locale): Promise<string | null> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return "SUPABASE_SERVICE_ROLE_KEY is not set in Vercel";
   const db = createServiceClient();
-  const { data: r } = await db.from("guardian_requests")
+  const { data: r, error } = await db.from("guardian_requests")
     .select("child_name, parent_name, parent_email, parent_id, status").eq("id", requestId).maybeSingle();
-  if (!r || r.status !== "pending") return false;
+  if (error) {
+    console.error("emailParent lookup failed", error);
+    return `Database error (check SUPABASE_SERVICE_ROLE_KEY): ${error.message}`;
+  }
+  if (!r) return "Request not found";
+  if (r.status !== "pending") return "Request is no longer pending";
   const af = locale === "af";
   const hasAccount = Boolean(r.parent_id);
   const link = hasAccount

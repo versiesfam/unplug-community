@@ -43,8 +43,9 @@ export async function askParent(formData: FormData) {
     p_email: String(formData.get("parent_email") ?? ""),
   });
   if (error) redirect(`/pending?error=${encodeURIComponent(error.message)}`);
-  const sent = process.env.SUPABASE_SERVICE_ROLE_KEY ? await emailParent(String(id), await origin(), await getLocale()) : false;
-  redirect(`/pending?sent=${sent ? 1 : 0}`);
+  const mailError = await emailParent(String(id), await origin(), await getLocale());
+  if (mailError) console.error("askParent: parent email not sent:", mailError);
+  redirect(`/pending?sent=${mailError ? 0 : 1}`);
 }
 
 /** Resends the email for the member's current pending request. */
@@ -54,6 +55,7 @@ export async function resendParentEmail() {
   if (!user) redirect("/login");
   const { data: req } = await supabase.from("guardian_requests").select("id")
     .eq("child_id", user.id).eq("status", "pending").maybeSingle();
-  const sent = req && process.env.SUPABASE_SERVICE_ROLE_KEY ? await emailParent(req.id, await origin(), await getLocale()) : false;
-  redirect(`/pending?sent=${sent ? 1 : 0}`);
+  const mailError = req ? await emailParent(req.id, await origin(), await getLocale()) : "no pending request";
+  if (mailError) console.error("resendParentEmail: parent email not sent:", mailError);
+  redirect(`/pending?sent=${mailError ? 0 : 1}`);
 }
