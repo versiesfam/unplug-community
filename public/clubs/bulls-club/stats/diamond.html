@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bulls 1 • 2026</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#103659,#030e1d 74%);margin:auto;max-width:1440px;color:#f1faff;font:15px system-ui;min-height:100vh;padding:2vw}button{cursor:pointer;color:inherit;font:inherit;background:none;border:0}header,section,.row{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #34516b;padding-bottom:14px}header img{width:58px}h1,h2{margin:0;font:italic 900 30px Arial}small,b{color:#84defd;font-weight:bold;letter-spacing:1px}#play,#close{margin-left:auto;background:#88eaff;color:#03213c;padding:12px;border-radius:9px;font-weight:bold}section{align-items:start;margin-top:18px}aside{background:#091f35;border-radius:15px;padding:16px;width:340px;flex:none}p{color:#bed6e9;font-size:14px}.row{display:grid;grid-template-columns:22px 1fr 36px 46px;text-align:left;gap:4px;width:100%;padding:7px 0;border-bottom:1px solid #26425b;font-size:14px}.row:hover,.row:focus{background:#165076}article{flex:1;min-width:0;position:sticky;top:0}svg{width:100%;display:block}#gate{position:fixed;inset:0;background:radial-gradient(circle,#163b61,#020c1c 71%);display:grid;place-content:center;text-align:center;z-index:5}#gate img{width:min(48vw,255px);filter:drop-shadow(0 0 32px #33cfff45);transition:.3s}#gate button:hover img{transform:scale(1.08)}#gate h1{font-size:clamp(40px,8vw,86px);margin:25px}#gate button{color:#92e9ff;font-weight:bold}dialog{width:min(94%,490px);background:#0b2139;color:white;border:1px solid #5484a3;border-radius:16px;padding:22px}dialog::backdrop{background:#010713ba}#close{float:right}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stats div{background:#133654;padding:9px;border-radius:6px;font-size:17px}.stats small{display:block;font-size:11px}g[role]{cursor:pointer}g[role]:hover text,g[role]:focus text{fill:#ffe767}#note{text-align:center;color:#a4d8fc;padding:10px}main{visibility:hidden}body.open main{visibility:visible}body.open #gate{display:none}.open svg{animation:reveal 1s both}@keyframes reveal{from{clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%)}to{clip-path:polygon(50% -55%,155% 50%,50% 155%,-55% 50%)}}
+@media(max-width:850px){section{flex-direction:column-reverse}aside,article{width:100%}article{position:relative}h1{font-size:22px}header img{width:42px}header{gap:6px}#play{font-size:13px}}
+
+.demo33{margin:15px auto 8px;position:relative;width:min(100%,260px);aspect-ratio:2/3;overflow:hidden;border-radius:12px;border:2px solid #71ceff;background:#05162a}
+.demo33 img{display:block;width:100%;height:79%;object-fit:cover;object-position:top}
+.demo33 strong{position:absolute;inset:auto 0 0;height:25%;display:grid;place-content:center;background:linear-gradient(transparent,#061932 20%,#05162a);font:italic 1000 29px/.96 Arial;text-align:center;padding-top:10px}
+#edition33{display:block;margin:auto;color:#92e9ff;border:1px solid #4187ab;border-radius:20px;padding:7px 16px}
+#info h2{padding-right:68px}
+</style><link rel="stylesheet" href="leaders.css"><link rel="stylesheet" href="replay.css">
+<div id="gate"><button id="enter"><img src="bulls.png" alt="Bulls Softball"><h1>BULLS 1</h1>2026 &nbsp; / &nbsp; OPEN THE DIAMOND →</button></div>
+<main><header><button id="home"><img src="bulls.png" alt="Return to crest"></button><div><small>SOFTBALL • 2026</small><h1>BULLS 1</h1></div><button id="play">Replay run-out</button></header><div id="views"><button id="fieldView">Diamond</button><button id="leaderView">Leaderboards</button></div><div id="boards" hidden></div>
+<section><aside><small>DEMO • BATTING ORDER</small><div id="rows"></div></aside>
+<article><svg viewBox="0 0 900 780" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="grass" width="104" height="100" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="104" height="100" fill="#11614e"/><rect width="52" height="100" fill="#16705a"/></pattern></defs>
+<path d="M450 672L10 223Q450 -201 890 223Z" fill="url(#grass)" stroke="#9ee3ff" stroke-width="6"/>
+<path d="M450 668L163 377Q450 97 737 377Z" fill="#bb7451"/>
+<path d="M20 232L450 658L880 232M234 444L450 261L666 444" fill="none" stroke="#fff8dc" stroke-width="4"/>
+<circle cx="450" cy="450" r="59" fill="#9b583c" stroke="white" stroke-width="3"/>
+<path d="M425 475h50" stroke="white" stroke-width="7"/>
+<g id="bases"></g><g id="bench"></g><g id="players"></g></svg>
+<div id="note" aria-live="polite"></div><p>Ranked by batting average. Defensive assignments use recorded innings. This is a suggested lineup. Select a player for their introduction and animated 2026 highlights.</p><div id="team"></div></article></section></main>
+<dialog id="detail" aria-label="Player spotlight"><button id="close">Close</button><div id="info"></div></dialog>
+<script src="season.js"></script><script src="diamond.js"></script><script src="broadcast.js"></script><script src="replay.js"></script><script src="leaders.js"></script></html>

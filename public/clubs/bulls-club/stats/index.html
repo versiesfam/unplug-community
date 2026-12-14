@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ailani • Unplug Sports Passport</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:1040px;background:radial-gradient(ellipse at left,#123864,transparent 65%),#050e1c;color:#eef8ff;font:16px/1.5 system-ui;min-height:100vh}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header,summary,b{font:bold 13px system-ui;letter-spacing:1.6px;text-transform:uppercase;color:#70dcff}header{padding-bottom:18px;border-bottom:1px solid #36516b}
+main{display:grid;grid-template-columns:40% 1fr;gap:7%;align-items:center;margin:36px auto}
+button,input{font:600 15px system-ui;border:1px solid #467297;border-radius:8px;padding:11px;background:#0c213b;color:white;max-width:100%}button,summary{cursor:pointer}button:hover,button[aria-pressed=true],#collect{background:#75e2ff;color:#061629}nav button{flex:1}
+#card{position:relative;width:100%;aspect-ratio:2/3;padding:0;display:block;margin:14px auto;background:#061931;overflow:hidden;container-type:inline-size}
+img{width:100%;display:block}#back{text-align:left;padding:7%;font:500 4.6cqw/1.45 system-ui;color:white;background:linear-gradient(145deg,#123e67,#061529);position:absolute;inset:0;border:4px double #75e2ff}#back strong{font:italic 900 10cqw system-ui;display:block;overflow-wrap:anywhere}#back b{font-size:3.6cqw}
+h1{font:italic 1000 clamp(50px,7vw,86px)/1 system-ui;margin:10px 0;letter-spacing:-3px}em{color:#6adaff}p,small{color:#bfd4e8}details{border-top:1px solid #35516e;padding:18px 0}summary{line-height:1.6}#collect{width:100%;margin:12px 0}input{width:160px}label{display:block;margin-bottom:18px}#album{display:flex;gap:10px;margin:12px 0}#album button{flex:1} @media(max-width:720px){main{display:block}section{max-width:400px;margin:0 auto 30px}header{font-size:11px}}
+</style>
+<header>Unplug Sports &nbsp; / &nbsp; Player Passport <span><a style="color:inherit" href="diamond.html">Bulls 1 diamond →</a></span></header>
+<main><section><nav><button id="photo">Portrait</button><button id="toon">3D Cartoon</button></nav>
+<button id="card" aria-label="Flip Ailani’s trading card"><img id="art" alt="Ailani in Bulls blue wearing number 33"><span id="back" hidden>
+<b>Bulls Softball &nbsp; / &nbsp; 33</b><strong id="alias"></strong>
+Ailani • Team athlete<br><br><b>Heart</b><br>Lifts her teammates up.<br><br><b>Mind</b><br>Stays composed under pressure.<br><br><b>Body</b><br>Watch her ready stance. Knees bent, glove low, eyes up.<br><br><b>Dugout question</b><br>What's the story behind #33?</span></button>
+<nav><button id="flip">Flip card ↻</button><button id="next">Next edition →</button></nav></section>
+<section><b>Bulls Club &nbsp; / &nbsp; Softball</b><h1>AILANI <em>33</em></h1>
+<p><a style="color:#83eaff;font-weight:bold" href="roster.html?play">▶ Meet Ailani in 3D</a></p><label>Nickname &nbsp; <input id="nick" value="Spark" maxlength="14"> <small>Proposed</small></label>
+<details open><summary>My collection · <span id="count"></span></summary>
+<div id="album"></div><button id="collect"></button><small id="status">Demo saved in this browser only. Both portraits are AI artwork.</small></details>
+<details open><summary>Player journey</summary><p><b>Bulls Club</b><br>Softball • #33 • Squad and debut pending</p><p><b>Unplug Sports League</b><br>No verified appearances yet.</p><p><b>Academy</b><br>No verified qualifications yet.</p></details>
+<details><summary>Season stats & milestones</summary><p>Games — &nbsp; Hits — &nbsp; AVG — &nbsp; RBI —</p>First game • First hit • First run<p>Awaiting verified score sheets. Each competition has its own record.</p></details>
+</section></main>
+<script>
+const el=id=>document.getElementById(id), key='unplug.demo.001', names=['Portrait','3D Cartoon']
+let i=1,data={nick:'Spark',cards:[false,false]}
+try{data=JSON.parse(localStorage.getItem(key))||data}catch{}
+el('nick').value=data.nick
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{el('status').textContent='Session only • AI artwork'}}
+function nickname(){el('alias').textContent='“'+(data.nick.trim()||'Spark')+'”'}
+function show(j){
+i=j
+el('back').hidden=true
+el('art').src=i?'cartoon.png':'portrait.png'
+el('photo').setAttribute('aria-pressed',String(!i))
+el('toon').setAttribute('aria-pressed',String(!!i))
+el('count').textContent=data.cards.filter(Boolean).length+' / 2'
+el('collect').textContent=data.cards[i]?'✓ Collected · Remove from album':'+ Collect '+names[i]
+el('album').replaceChildren(...names.map((n,k)=>{let btn=document.createElement('button');btn.textContent=(data.cards[k]?'✓ ':'○ ')+n;btn.onclick=()=>show(k);return btn}))
+nickname()
+}
+el('nick').oninput=e=>{data.nick=e.target.value;nickname();save()}
+el('photo').onclick=()=>show(0)
+el('toon').onclick=()=>show(1)
+el('next').onclick=()=>show(1-i)
+el('flip').onclick=el('card').onclick=()=>el('back').hidden=!el('back').hidden
+el('collect').onclick=()=>{data.cards[i]=!data.cards[i];save();show(i)}
+show(i)
+</script></html>
+
+

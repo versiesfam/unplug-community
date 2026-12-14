@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bulls • Meet Ailani</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#040d20;color:white;font:16px system-ui}main{height:100svh;min-height:550px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#1864a0,transparent 64%),linear-gradient(#020917,#082244 76%,#051327)}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:16px 5vw;z-index:3;gap:10px}a,button{color:#bef1ff;font-weight:bold;text-decoration:none}button{cursor:pointer;border:1px solid #5995bc;background:#061933;border-radius:30px;padding:11px 18px}b{font:bold 13px system-ui;letter-spacing:3px;color:#93e8ff}#stage{position:relative;min-height:0;isolation:isolate;display:grid;place-items:center;perspective:900px}
+#stage:before{content:"33";position:absolute;font:italic 1000 min(90vw,75vh)/1 Arial;color:#59ccff12;-webkit-text-stroke:2px #66daff30;z-index:-2}
+#stage:after{content:"";position:absolute;inset:74% -50% -20%;background:repeating-radial-gradient(ellipse at 50% 51%,transparent 0 12%,#7efaff33 12.3% 12.5%,transparent 12.7% 22%);z-index:-1}
+#card{position:absolute;height:85%;max-width:90%;object-fit:contain;filter:drop-shadow(0 0 22px #27baff70)}canvas{position:absolute;inset:0;pointer-events:none}
+footer{background:#031021cc;border-top:1px solid #417092}strong{display:block;font:italic 900 clamp(23px,4vw,46px) Arial}#go{background:#87e9ff;color:#04172c;font-size:16px}#line{position:absolute;bottom:0;background:#04152cf5;border-radius:15px;padding:7px 14px;font-weight:bold;text-align:center}#line:empty{display:none} @media(max-width:540px){b{font-size:10px;letter-spacing:1px}button{padding:10px}header,footer{padding:12px}}
+</style>
+<main><header><a href="index.html">‹ Passport</a><b>BULLS SOFTBALL</b><button id="sound">Voice on</button></header>
+<div id="stage"><img id="card" src="cartoon.png" alt="Ailani 33"><div id="line" aria-live="polite"></div></div>
+<footer><div><b>PLAYER INTRO &nbsp; / &nbsp; 01</b><strong>AILANI #33</strong></div><button id="go">▶ Meet Ailani</button></footer></main>
+<script src="three.min.js"></script><script src="ailani.js"></script></html>
