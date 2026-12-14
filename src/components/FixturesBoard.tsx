@@ -273,7 +273,7 @@ export async function FixturesBoard({ supabase, clubId, base, season, div, age, 
         {dates.length === 0 && <p className="text-muted text-sm">{af ? "Nog geen wedstryde nie." : "No fixtures yet."}</p>}
         {dates.map((date) => (
           <div key={date ?? "undated"} className="space-y-2">
-            <p className="text-sm text-maroon font-semibold">{date ? fmt.format(new Date(`${date}T00:00:00Z`)) : (af ? "Finale uitslae (datums nie aangeteken nie)" : "Final results (dates not recorded)")}</p>
+            <p className="text-sm text-maroon font-semibold">{date ? fmt.format(new Date(`${date}T00:00:00Z`)) : (af ? "Uitslae (datums nie aangeteken nie)" : "Results (dates not recorded)")}</p>
             {shown.filter((f) => f.play_date === date).map((f) => {
               const sideTeams = (id: string | null) => ageSel ? [side(id, ageSel)].filter((t): t is Team => !!t) : group(id);
               const home = sideTeams(f.home_team_id), away = sideTeams(f.away_team_id);
