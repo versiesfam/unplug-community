@@ -97,7 +97,7 @@
       __raw: raw,
       __start: () => {
         run();
-        new MutationObserver(() => { if (!drawing) schedule(); }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+        new MutationObserver((recs) => { if (recs.some((r) => (r.oldValue !== null) !== r.target.hasAttribute('hidden'))) schedule(); }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true, subtree: true });
         let w = window.innerWidth;
         window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; schedule(); } });
       },
@@ -1223,6 +1223,8 @@ window.TSA_LOGOS['MM:Braves'] = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABg
   /* ---------- clubs strip ---------- */
   dash.draw('clubs', (el) => {
     const d = dash.data('teams');
+    if (el.__sig && el.childElementCount && el.__sig === d.data) return;
+    el.__sig = d.data;
     el.replaceChildren();
     if (d.status !== 'ok') { el.textContent = '—'; return; }
     for (const [club, ts] of d3.groups(d.data.filter((t) => t.league_code === el.dataset.league), (t) => t.club).sort((p, q) => p[0].localeCompare(q[0]))) {
@@ -1257,6 +1259,10 @@ window.TSA_LOGOS['MM:Braves'] = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABg
   const withLogo = (club, league, text) => { const s = el_('span'); s.append(logo(club, league), document.createTextNode(text)); return s; };
   function renderClubView(el) {
     const src = ['teams', 'pool_standings', 'crossover_log', 'team_perf', 'predictions'].map((n) => dash.data(n));
+    // Rebuilding on every redraw swaps the buttons mid-click, so skip it when nothing changed.
+    const sig = [clubState.club, ...src.map((d) => d.data), dash.data('clubs').data];
+    if (el.__sig && el.childElementCount && sig.every((v, i) => v === el.__sig[i])) return;
+    el.__sig = sig;
     el.replaceChildren();
     el.classList.toggle('dash-skeleton', src.some((d) => d.status === 'loading'));
     if (src.some((d) => d.status !== 'ok')) { el.textContent = '—'; return; }
