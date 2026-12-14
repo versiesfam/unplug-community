@@ -18,7 +18,7 @@ function details(i){
  const plural=(v,s)=>v+' '+s+(+v===1?'':'s')
  const highlight=!a[16]?'On the Bulls roster':a[23]?'A home run and '+plural(a[32]||0,'run')+' batted in':pitch[i]?plural(pitch[i][3],'strikeout')+' in the circle':+a[19]?plural(a[19],'hit')+' in '+plural(a[18],'at-bat'):+a[27]?plural(a[27],'walk')+' and '+plural(a[33]||0,'run')+' scored':plural(a[16],'game')+' for the Bulls'
  const intro='Now representing '+teamLabel+', '+(numbers[i]!=null?'number '+numbers[i]+', ':'')+name+'! '+highlight+' this season. Let’s hear it for '+first+'!'
- const asset=teamId===1&&({'Zelmarie vd Walt':'zelmarie-14','Chante Prollius':'chante-7'})[name]
+ const asset=teamId===1&&({33:'abygale-33',14:'zelmarie-14',7:'chante-7',37:'ella-mae-37',26:'elrike-26',80:'erika-80',13:'giselle-13',40:'ylanza-40',4:'mieke-4',91:'christine-91',35:'nia-ne-35',98:'nicola-98',12:'omphile-12',77:'micayla-77'})[numbers[i]]
  const art=asset?`<div class="demo33 playerArt"><img src="${asset}.png" alt="${name} cartoon"></div><button id="edition33">Show photo</button>`:`<div class="demo33 shared"><div class="headshot"><img src="portrait.png" alt="Ailani placeholder"></div><b>${numberTag(i)}</b><strong>${name.toUpperCase()}</strong></div><button id="edition33">Show cartoon</button><p class="fine" style="text-align:center">Ailani placeholder • ${teamLabel}</p>`
  function show(page,auto=false){
   stop()
