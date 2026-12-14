@@ -10,10 +10,10 @@ export async function sendMail(to: string, subject: string, text: string, html: 
   const port = Number(process.env.SMTP_PORT || 465);
   try {
     const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+      host: process.env.SMTP_HOST?.trim(),
       port,
       secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      auth: { user: process.env.SMTP_USER?.trim(), pass: process.env.SMTP_PASS?.trim() },
     });
     await transport.sendMail({
       from: process.env.SMTP_FROM || `Unplug Sports Community <${process.env.SMTP_USER}>`,
