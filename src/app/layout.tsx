@@ -42,6 +42,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await getSession();
   const user = session?.user;
   const isAdmin = session?.roles.includes("admin");
+  // Parent authorisation requests waiting for this member (matched on their email).
+  const { count: parentRequests } = user?.email
+    ? await session!.supabase.from("guardian_requests").select("id", { count: "exact", head: true })
+        .eq("status", "pending").eq("parent_email", user.email.toLowerCase())
+    : { count: 0 };
+  const showChildren = Boolean(parentRequests) || session?.roles.includes("parent");
 
   return (
     <html lang={locale}>
@@ -69,6 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/members">{t.members}</Link>
                 <Link href="/leaderboard">{t.leaderboard}</Link>
                 <Link href="/membership">{t.membership}</Link>
+                {showChildren && <Link href="/parent">{locale === "af" ? "My kinders" : "My children"}</Link>}
                 {isAdmin && <Link href="/admin">{t.admin}</Link>}
               </nav>
             )}
@@ -96,6 +103,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </header>
+        {Boolean(parentRequests) && (
+          <p className="bg-maroon text-white text-sm px-4 py-2 text-center">
+            {locale === "af"
+              ? <>Jy het {parentRequests} ouer-toestemmingsversoek(e). <Link href="/parent" className="underline text-white font-semibold">Gaan kyk</Link></>
+              : <>You have {parentRequests} parent authorisation request(s). <Link href="/parent" className="underline text-white font-semibold">Review now</Link></>}
+          </p>
+        )}
         {!isConfigured() && (
           <p className="bg-amber-100 text-amber-900 text-sm px-4 py-2 text-center">{t.notConfigured}</p>
         )}

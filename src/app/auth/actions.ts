@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { ageOn, emailParent } from "@/lib/consent";
 import { getLocale } from "@/lib/i18n";
 
 export async function login(formData: FormData) {
@@ -22,21 +23,44 @@ export async function signup(formData: FormData) {
   const supabase = await createClient();
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const role = String(formData.get("role"));
-  const { error } = await supabase.auth.signUp({
-    email: String(formData.get("email")),
+  const email = String(formData.get("email") ?? "").trim();
+  const dob = String(formData.get("date_of_birth") ?? "");
+  const next = String(formData.get("next") ?? "");
+  const back = (error: string) =>
+    redirect(`/signup?error=${encodeURIComponent(error)}${next ? `&next=${encodeURIComponent(next)}` : ""}`);
+
+  const age = ageOn(dob);
+  if (age === null || age < 0 || age > 120) back("dob");
+  const minor = (age ?? 0) < 18;
+  const parentName = String(formData.get("parent_name") ?? "").trim();
+  const parentEmail = String(formData.get("parent_email") ?? "").trim().toLowerCase();
+  if (minor && (!parentName || !parentEmail.includes("@"))) back("parent");
+  if (minor && parentEmail === email.toLowerCase()) back("sameEmail");
+
+  const locale = await getLocale();
+  const { data, error } = await supabase.auth.signUp({
+    email,
     password: String(formData.get("password")),
     options: {
-      emailRedirectTo: `${origin}/auth/callback`,
+      emailRedirectTo: `${origin}/auth/callback${next.startsWith("/") ? `?next=${encodeURIComponent(next)}` : ""}`,
       data: {
         full_name: String(formData.get("full_name") ?? ""),
-        date_of_birth: String(formData.get("date_of_birth") ?? ""),
+        date_of_birth: dob,
         role: SELF_ROLES.includes(role) ? role : "player",
-        locale: await getLocale(),
+        locale,
+        ...(minor ? { parent_name: parentName, parent_email: parentEmail } : {}),
       },
     },
   });
-  if (error) redirect(`/signup?error=${encodeURIComponent(error.message)}`);
-  redirect("/login?checkEmail=1");
+  if (error) back(error.message);
+
+  // The database made a parent request for this under-18 sign-up: email the parent.
+  if (minor && data.user && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { data: req } = await createServiceClient().from("guardian_requests")
+      .select("id").eq("child_id", data.user.id).eq("status", "pending").maybeSingle();
+    if (req) await emailParent(req.id, origin, locale);
+  }
+  redirect(minor ? "/login?checkEmail=1&minor=1" : "/login?checkEmail=1");
 }
 
 export async function requestReset(formData: FormData) {
