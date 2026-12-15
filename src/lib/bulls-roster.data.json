@@ -415,7 +415,7 @@
     },
     {
      "name": "Mieke Nel",
-     "guest": true,
+     "guest": false,
      "number": 4,
      "image": "mieke-4",
      "innings": [
@@ -449,8 +449,8 @@
      }
     },
     {
-     "name": "Yiandza Smit",
-     "guest": true,
+     "name": "Ylanza Smit",
+     "guest": false,
      "number": 40,
      "image": "ylanza-40",
      "innings": [
