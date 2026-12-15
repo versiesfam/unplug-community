@@ -23,7 +23,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
   const isPublic =
-    path === "/" || path.startsWith("/login") || path.startsWith("/signup") || path.startsWith("/forgot") || path.startsWith("/about") ||
+    path === "/" || path.startsWith("/login") || path.startsWith("/signup") || path.startsWith("/forgot") || path.startsWith("/about") || path.startsWith("/faq") || path.startsWith("/directory") ||
     path.startsWith("/auth") || path.startsWith("/api/payfast") || path.startsWith("/membership");
 
   if (!data.user && !isPublic) {
@@ -31,6 +31,18 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/login";
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
+  }
+
+  // Under-18 members can only use the community once a parent or guardian has approved them.
+  const consentFree = ["/pending", "/auth", "/login", "/signup", "/forgot", "/reset", "/about", "/api"];
+  if (data.user && !consentFree.some((p) => path.startsWith(p))) {
+    const { data: me } = await supabase.from("profiles").select("is_minor, consent_status").eq("id", data.user.id).maybeSingle();
+    if (me?.is_minor && me.consent_status && me.consent_status !== "approved") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/pending";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
   return response;
 }

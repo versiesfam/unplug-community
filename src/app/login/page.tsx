@@ -14,6 +14,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {sp.checkEmail && (
         <p className="text-grass">
           {locale === "af" ? "Kyk in jou e-pos om jou rekening te bevestig." : "Check your email to confirm your account."}
+          {sp.minor && (locale === "af"
+            ? " Ons het ook jou ouer of voog gevra om jou rekening goed te keur."
+            : " We have also asked your parent or guardian to approve your account.")}
         </p>
       )}
       {sp.error && <p className="text-maroon">{String(sp.error)}</p>}
@@ -24,7 +27,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <button className="btn w-full">{t.login}</button>
       </form>
       <p className="text-sm">
-        <Link href="/signup">{t.signup}</Link> ·{" "}
+        <Link href={sp.next && String(sp.next) !== "/" ? `/signup?next=${encodeURIComponent(String(sp.next))}` : "/signup"}>{t.signup}</Link> ·{" "}
         <Link href="/forgot">{locale === "af" ? "Wagwoord vergeet?" : "Forgot password?"}</Link>
       </p>
     </div>

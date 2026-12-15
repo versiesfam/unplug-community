@@ -13,6 +13,7 @@ export type Profile = {
   position: string | null;
   locale: "en" | "af";
   is_minor: boolean;
+  consent_status?: "not_needed" | "pending" | "approved" | "declined";
   points: number;
 };
 
