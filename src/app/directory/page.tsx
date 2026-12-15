@@ -6,9 +6,9 @@ import { KINDS, kindLabel, schemaType, type DirectoryEntry, type Kind } from "@/
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "South African Softball Directory: clubs, leagues, schools and associations",
+  title: "South African Softball Directory: clubs, leagues, universities, schools and associations",
   description:
-    "The national directory of softball in South Africa by Unplug Sports: clubs, leagues, academies, schools, venues and associations by province, with contact details and social links.",
+    "The national directory of softball in South Africa by Unplug Sports: clubs, leagues, academies, universities, schools, venues and associations by province, with contact details and social links.",
   alternates: { canonical: "/directory" },
   openGraph: { url: "/directory", title: "South African Softball Directory" },
 };
@@ -57,7 +57,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         name: e.name,
         ...(e.short_name ? { alternateName: e.short_name } : {}),
         ...(e.description_en ? { description: e.description_en } : {}),
-        ...(e.kind === "club" ? { sport: "Softball" } : {}),
+        ...(e.kind === "club" || e.kind === "university" ? { sport: "Softball" } : {}),
         ...(e.website ? { url: e.website } : {}),
         ...(e.email ? { email: e.email } : {}),
         ...(e.phone ? { telephone: e.phone } : {}),
@@ -81,8 +81,8 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         <h1 className="text-4xl">{af ? "Suid-Afrikaanse Sagtebalgids" : "South African Softball Directory"}</h1>
         <p className="text-muted mt-2">
           {af
-            ? "Klubs, ligas, akademies, skole, velde en verenigings regoor Suid-Afrika, saamgestel deur Unplug Sports."
-            : "Clubs, leagues, academies, schools, venues and associations across South Africa, compiled by Unplug Sports."}{" "}
+            ? "Klubs, ligas, akademies, universiteite, skole, velde en verenigings regoor Suid-Afrika, saamgestel deur Unplug Sports."
+            : "Clubs, leagues, academies, universities, schools, venues and associations across South Africa, compiled by Unplug Sports."}{" "}
           {af ? "Iets ontbreek of verkeerd? E-pos" : "Something missing or wrong? Email"}{" "}
           <a href="mailto:admin@unplugsports.co.za">admin@unplugsports.co.za</a>.
         </p>
