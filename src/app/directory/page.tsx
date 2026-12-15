@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
-import { KINDS, SCHOOL_LEVELS, kindLabel, schemaType, schoolLevelLabel, type DirectoryEntry, type Kind } from "@/lib/directory";
+import { DISTRICTS, KINDS, SCHOOL_LEVELS, districtLabel, kindLabel, schemaType, schoolLevelLabel, type DirectoryEntry, type Kind } from "@/lib/directory";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -19,12 +19,15 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
   const { locale } = await getDict();
   const sp = await searchParams;
   const province = typeof sp.province === "string" ? sp.province : "";
+  const districts = DISTRICTS[province] ?? [];
+  const district = typeof sp.district === "string" && districts.includes(sp.district) ? sp.district : "";
   const kind = (KINDS as readonly string[]).includes(String(sp.kind)) ? (sp.kind as Kind) : "";
   const session = await getSession();
   let rows: DirectoryEntry[] = [];
   if (session) {
     let query = session.supabase.from("directory_entries").select("*").eq("published", true);
     if (province) query = query.eq("province", province);
+    if (district) query = query.eq("district", district);
     if (kind) query = query.eq("kind", kind);
     const { data } = await query.order("sort_order").order("name");
     rows = (data ?? []) as DirectoryEntry[];
@@ -35,9 +38,10 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
   const provinces = [...new Set((all ?? []).map((r) => r.province).filter(Boolean) as string[])].sort();
   const L = kindLabel[locale];
   const af = locale === "af";
-  const filterHref = (p: string, k: string) => {
+  const filterHref = (p: string, k: string, d = "") => {
     const q = new URLSearchParams();
     if (p) q.set("province", p);
+    if (d) q.set("district", d);
     if (k) q.set("kind", k);
     const s = q.toString();
     return s ? `/directory?${s}` : "/directory";
@@ -95,10 +99,19 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
           <Link key={p} href={filterHref(p, kind)} className={`btn btn-ghost !py-1 ${province === p ? "!border-maroon" : ""}`}>{p}</Link>
         ))}
       </nav>
+      {districts.length > 0 && (
+        <nav className="flex flex-wrap gap-2 text-sm pl-4 border-l-2 border-maroon/30" aria-label={af ? "Distrik" : "District"}>
+          <span className="self-center text-muted">{af ? "Distrik:" : "District:"}</span>
+          <Link href={filterHref(province, kind)} className={`btn btn-ghost !py-1 ${!district ? "!border-maroon" : ""}`}>{af ? `Hele ${province}` : `All of ${province}`}</Link>
+          {districts.map((d) => (
+            <Link key={d} href={filterHref(province, kind, d)} className={`btn btn-ghost !py-1 ${district === d ? "!border-maroon" : ""}`}>{districtLabel(d)}</Link>
+          ))}
+        </nav>
+      )}
       <nav className="flex flex-wrap gap-2 text-sm">
-        <Link href={filterHref(province, "")} className={`btn btn-ghost !py-1 ${!kind ? "!border-maroon" : ""}`}>{af ? "Alles" : "Everything"}</Link>
+        <Link href={filterHref(province, "", district)} className={`btn btn-ghost !py-1 ${!kind ? "!border-maroon" : ""}`}>{af ? "Alles" : "Everything"}</Link>
         {KINDS.map((k) => (
-          <Link key={k} href={filterHref(province, k)} className={`btn btn-ghost !py-1 ${kind === k ? "!border-maroon" : ""}`}>{L[k]}</Link>
+          <Link key={k} href={filterHref(province, k, district)} className={`btn btn-ghost !py-1 ${kind === k ? "!border-maroon" : ""}`}>{L[k]}</Link>
         ))}
       </nav>
 
