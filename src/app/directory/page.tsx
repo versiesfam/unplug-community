@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
-import { KINDS, kindLabel, schemaType, type DirectoryEntry, type Kind } from "@/lib/directory";
+import { KINDS, SCHOOL_LEVELS, kindLabel, schemaType, schoolLevelLabel, type DirectoryEntry, type Kind } from "@/lib/directory";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -107,8 +107,14 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         return (
           <section key={k} className="space-y-3">
             <h2 className="text-2xl">{L[k]} <span className="text-muted text-base">({list.length})</span></h2>
-            <div className={`grid gap-3 ${k === "school" ? "sm:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2"}`}>
-              {list.map((e) => {
+            {(k === "school"
+              ? [...SCHOOL_LEVELS, "other" as const].map((l) => ({ label: schoolLevelLabel[locale][l], group: list.filter((e) => (e.school_level ?? "other") === l) }))
+              : [{ label: "", group: list }]
+            ).filter((g) => g.group.length).map(({ label, group }) => (
+              <div key={label || k} className="space-y-2">
+                {label && <h3 className="text-xl">{label} <span className="text-muted text-base">({group.length})</span></h3>}
+                <div className={`grid gap-3 ${k === "school" ? "sm:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2"}`}>
+              {group.map((e) => {
                 const desc = (af ? e.description_af : e.description_en) || e.description_en;
                 return (
                   <div key={e.id} className="card space-y-1">
@@ -142,7 +148,9 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
                   </div>
                 );
               })}
-            </div>
+                </div>
+              </div>
+            ))}
           </section>
         );
       })}

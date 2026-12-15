@@ -17,6 +17,7 @@ export type DirectoryEntry = {
   email: string | null;
   phone: string | null;
   logo_url: string | null;
+  school_level: SchoolLevel | null;
   published: boolean;
   sort_order: number;
 };
@@ -27,6 +28,14 @@ export type Kind = (typeof KINDS)[number];
 export const kindLabel: Record<"en" | "af", Record<Kind, string>> = {
   en: { association: "Associations and governing bodies", league: "Leagues", club: "Clubs", academy: "Academies", university: "Universities", school: "Schools", venue: "Venues" },
   af: { association: "Verenigings en beheerliggame", league: "Ligas", club: "Klubs", academy: "Akademies", university: "Universiteite", school: "Skole", venue: "Velde" },
+};
+
+/** Schools are split into High and Primary on the Directory. */
+export const SCHOOL_LEVELS = ["high", "primary"] as const;
+export type SchoolLevel = (typeof SCHOOL_LEVELS)[number];
+export const schoolLevelLabel: Record<"en" | "af", Record<SchoolLevel | "other", string>> = {
+  en: { high: "High schools", primary: "Primary schools", other: "Other schools" },
+  af: { high: "Hoërskole", primary: "Laerskole", other: "Ander skole" },
 };
 
 export const PROVINCES = [
