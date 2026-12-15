@@ -1,116 +1,125 @@
+import Image from "next/image";
 import Link from "next/link";
-import { POSITIONS, ROSTER, ROSTER_SOURCE, ROSTER_TEAMS, topPositions, type RosterRow, type RosterTeam } from "@/lib/bulls-roster";
+import { POSITIONS, ROSTER_SOURCE, ROSTER_TEAMS, STATS_DIR, avgText, topPositions, type RosterPlayer } from "@/lib/bulls-roster";
 
-type Player = { name: string; games: number; innings: RosterRow["innings"]; teams: { slug: RosterTeam; guest: boolean }[]; guest: boolean };
+type Card = RosterPlayer & { teams: { name: string; guest: boolean }[] };
 
-const teamName = (slug: RosterTeam) => ROSTER_TEAMS.find((t) => t.slug === slug)?.name ?? slug;
+const outs = (ip: number) => Math.floor(ip) * 3 + Math.round((ip % 1) * 10);
+const ipText = (o: number) => `${Math.floor(o / 3)}${o % 3 ? `.${o % 3}` : ""}`;
 
-/** Every player once, with games and innings added up over the teams she played for. */
-function allPlayers(): Player[] {
-  const map = new Map<string, Player>();
-  for (const r of ROSTER) {
-    const p = map.get(r.name) ?? { name: r.name, games: 0, innings: {}, teams: [], guest: true };
-    p.games += r.games;
-    for (const [pos, n] of Object.entries(r.innings)) p.innings[Number(pos)] = (p.innings[Number(pos)] ?? 0) + (n ?? 0);
-    const guest = !!(r.guest || r.from);
-    p.teams.push({ slug: r.team, guest });
-    if (!guest) p.guest = false;
-    map.set(r.name, p);
+/** Every player once, with her numbers added up over the Bulls teams she played for. */
+function allPlayers(): Card[] {
+  const map = new Map<string, Card>();
+  for (const team of ROSTER_TEAMS) {
+    for (const p of team.players) {
+      const c = map.get(p.name);
+      if (!c) {
+        map.set(p.name, { ...p, innings: [...p.innings], pitching: p.pitching && { ...p.pitching }, teams: [{ name: team.name, guest: p.guest }] });
+        continue;
+      }
+      c.teams.push({ name: team.name, guest: p.guest });
+      for (const k of ["games", "pa", "ab", "h", "hr", "bb", "sb", "k", "rbi", "r"] as const) c[k] += p[k];
+      c.innings = c.innings.map((n, i) => n + (p.innings[i] ?? 0));
+      if (!p.guest) { c.guest = false; c.number = p.number ?? c.number; }
+      c.image = c.image ?? p.image;
+      if (p.pitching) {
+        if (!c.pitching) c.pitching = { ...p.pitching };
+        else {
+          const o = outs(c.pitching.ip) + outs(p.pitching.ip);
+          const er = c.pitching.er + p.pitching.er;
+          c.pitching = { ip: Number(ipText(o)), k: c.pitching.k + p.pitching.k, er, era: o ? ((er * 21) / o).toFixed(3) : "" };
+        }
+      }
+    }
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function Position({ pick, af }: { pick?: { pos: number; innings: number }; af: boolean }) {
-  if (!pick) return <span className="text-muted">-</span>;
-  const p = POSITIONS[pick.pos];
+function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <span title={af ? p.af : p.en}>
-      <span className="font-semibold">{p.short}</span> <span className="text-muted text-xs">{af ? p.af : p.en} · {pick.innings} inn</span>
-    </span>
-  );
-}
-
-function Table({ players, showTeams, af }: { players: Player[]; showTeams: boolean; af: boolean }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left text-muted border-b border-line">
-            <th className="py-2 pr-2">#</th>
-            <th className="py-2 pr-2">{af ? "Speler" : "Player"}</th>
-            {showTeams && <th className="py-2 pr-2">{af ? "Spanne" : "Teams"}</th>}
-            <th className="py-2 pr-2 text-right">G</th>
-            <th className="py-2 pr-2">{af ? "Hoofposisie" : "Main position"}</th>
-            <th className="py-2 pr-2">{af ? "2de posisie" : "2nd position"}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {players.map((p, i) => {
-            const [first, second] = topPositions(p.innings);
-            return (
-              <tr key={p.name} className="border-b border-line last:border-0">
-                <td className="py-2 pr-2 text-muted">{i + 1}</td>
-                <td className="py-2 pr-2 font-medium">{p.name}{p.guest && !showTeams ? " *" : ""}</td>
-                {showTeams && (
-                  <td className="py-2 pr-2 whitespace-nowrap">{p.teams.map((t) => teamName(t.slug) + (t.guest ? "*" : "")).join(", ")}</td>
-                )}
-                <td className="py-2 pr-2 text-right">{p.games}</td>
-                <td className="py-2 pr-2"><Position pick={first} af={af} /></td>
-                <td className="py-2 pr-2"><Position pick={second} af={af} /></td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="text-center">
+      <div className="font-semibold">{value}</div>
+      <div className="text-[10px] uppercase tracking-wide text-muted">{label}</div>
     </div>
   );
 }
 
-/** Roster tab of the Bulls Club: one list per team plus everyone together. */
-export function BullsRoster({ base, team, af }: { base: string; team?: string; af: boolean }) {
-  const current = team === "all" || ROSTER_TEAMS.some((t) => t.slug === team) ? team! : "bulls-1";
-  const tabs = [...ROSTER_TEAMS.map((t) => ({ slug: t.slug as string, name: t.name })), { slug: "all", name: af ? "Almal" : "All" }];
-
-  let body;
-  if (current === "all") {
-    const players = allPlayers();
-    body = (
+function PlayerCard({ p, af }: { p: Card; af: boolean }) {
+  const [first, second] = topPositions(p.innings);
+  const pos = (x?: { pos: number; innings: number }) =>
+    x ? (
       <>
-        <p className="text-sm text-muted">{players.length} {af ? "spelers" : "players"}</p>
-        <Table players={players} showTeams af={af} />
-        <p className="text-xs text-muted">
-          {af
-            ? "* = het as gas vir daardie span gespeel. G en posisies is oor al die spanne saamgetel."
-            : "* = played as a guest for that team. G and positions are added up over all the teams."}
-        </p>
+        <b>{POSITIONS[x.pos].short}</b>
+        <span className="hidden sm:inline"> · {af ? POSITIONS[x.pos].af : POSITIONS[x.pos].en}</span> ({x.innings} inn)
       </>
-    );
-  } else {
-    const rows = ROSTER.filter((r) => r.team === current);
-    const toPlayer = (r: RosterRow): Player => ({ name: r.name, games: r.games, innings: r.innings, teams: [{ slug: r.team, guest: !!(r.guest || r.from) }], guest: !!r.guest });
-    const squad = rows.filter((r) => !r.guest && !r.from).map(toPlayer);
-    const guests = rows.filter((r) => r.guest || r.from);
-    body = (
-      <>
-        <p className="text-sm text-muted">{squad.length} {af ? "spelers" : "players"}</p>
-        <Table players={squad} showTeams={false} af={af} />
-        {guests.length > 0 && (
+    ) : "-";
+  const number = p.number != null ? `#${p.number}` : "#-";
+  return (
+    <article className="rounded-xl border-2 border-line bg-white overflow-hidden flex flex-col">
+      <div className="relative w-full bg-[#061931]" style={{ aspectRatio: "2 / 3", containerType: "inline-size" }}>
+        {p.image ? (
+          <Image src={`${STATS_DIR}/${p.image}.png`} alt={`${p.name} ${number}`} fill sizes="(max-width: 640px) 50vw, 220px" className="object-cover" />
+        ) : (
           <>
-            <h3 className="font-semibold pt-2">{af ? "Gasspelers" : "Guest players"}</h3>
-            <Table players={guests.map(toPlayer)} showTeams={false} af={af} />
-            <p className="text-xs text-muted">
-              {guests.map((g) => (g.from ? `${g.name} (${teamName(g.from)})` : null)).filter(Boolean).join(", ")}
-              {guests.some((g) => g.from) ? (af ? " het vanuit haar eie span ingespring. " : " filled in from her own team. ") : ""}
-              {af ? "* = gemerk * op die telkaart." : "* = marked * on the score sheet."}
-            </p>
+            {/* No own picture yet: Ailani's card as the default, with this player's number and name over it. */}
+            <Image src={`${STATS_DIR}/portrait.png`} alt={`${p.name} ${number} (default picture)`} fill sizes="(max-width: 640px) 50vw, 220px" className="object-cover" />
+            <div className="absolute right-[3%] top-[3%] w-[30%] h-[15%] rounded-md bg-[#061931] border border-[#5aa9d6] grid place-items-center">
+              <span className="text-white font-black italic leading-none" style={{ fontSize: "11cqw" }}>{number}</span>
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-[19%] bg-[#061931] grid place-content-center text-center px-1">
+              <span className="text-white font-black italic uppercase leading-none" style={{ fontSize: "9cqw" }}>{p.name}</span>
+              <span className="text-[#7fd6ff] font-bold tracking-[0.25em]" style={{ fontSize: "4cqw" }}>BULLS SOFTBALL</span>
+            </div>
           </>
         )}
-      </>
-    );
+      </div>
+      <div className="p-3 space-y-2 flex-1 flex flex-col">
+        <div>
+          <p className="font-semibold leading-tight">{p.name} <span className="text-muted whitespace-nowrap">{number}</span></p>
+          <p className="text-xs text-muted">{p.teams.map((t) => t.name + (t.guest ? "*" : "")).join(", ")}</p>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 border-y border-line py-2">
+          <Stat label="G" value={p.games} />
+          <Stat label="AVG" value={avgText(p)} />
+          <Stat label="H" value={p.h} />
+          <Stat label="RBI" value={p.rbi} />
+          <Stat label="R" value={p.r} />
+          <Stat label="SB" value={p.sb} />
+        </div>
+        <dl className="text-xs space-y-0.5">
+          <div className="flex gap-1"><dt className="text-muted w-14 sm:w-16 shrink-0">{af ? "Hoof" : "Main"}</dt><dd>{pos(first)}</dd></div>
+          <div className="flex gap-1"><dt className="text-muted w-14 sm:w-16 shrink-0">{af ? "2de" : "2nd"}</dt><dd>{pos(second)}</dd></div>
+          {p.pitching && p.pitching.ip > 0 && (
+            <div className="flex gap-1"><dt className="text-muted w-14 sm:w-16 shrink-0">{af ? "Werp" : "Pitching"}</dt>
+              <dd>{p.pitching.ip} IP · {p.pitching.k} K · ERA {Number(p.pitching.era).toFixed(2)}</dd></div>
+          )}
+        </dl>
+      </div>
+    </article>
+  );
+}
+
+/** Roster tab of the Bulls Club: player cards per team, and everyone together. */
+export function BullsRoster({ base, team, af }: { base: string; team?: string; af: boolean }) {
+  const current = team === "all" || ROSTER_TEAMS.some((t) => t.slug === team) ? team! : (ROSTER_TEAMS[0]?.slug ?? "all");
+  const tabs = [...ROSTER_TEAMS.map((t) => ({ slug: t.slug, name: t.name })), { slug: "all", name: af ? "Almal" : "All" }];
+
+  let squad: Card[];
+  let guests: Card[] = [];
+  let label = af ? "Almal" : "All";
+  if (current === "all") {
+    squad = allPlayers();
+  } else {
+    const t = ROSTER_TEAMS.find((x) => x.slug === current)!;
+    label = t.name;
+    const cards = t.players.map((p) => ({ ...p, teams: [{ name: t.name, guest: p.guest }] }));
+    squad = cards.filter((p) => !p.guest);
+    guests = cards.filter((p) => p.guest);
   }
+  const grid = "grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-4";
 
   return (
-    <div className="card space-y-3">
+    <div className="card space-y-4">
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link key={t.slug} href={`${base}?space=roster&team=${t.slug}`}
@@ -119,11 +128,27 @@ export function BullsRoster({ base, team, af }: { base: string; team?: string; a
           </Link>
         ))}
       </div>
-      {body}
+      <p className="text-sm text-muted">
+        {label}: {squad.length} {af ? "spelers" : "players"}
+        {guests.length ? ` + ${guests.length} ${af ? "gasspelers" : "guest players"}` : ""}
+      </p>
+      <div className={grid}>
+        {squad.map((p) => <PlayerCard key={p.name} p={p} af={af} />)}
+      </div>
+      {guests.length > 0 && (
+        <>
+          <h3 className="font-semibold">{af ? "Gasspelers" : "Guest players"}</h3>
+          <div className={grid}>
+            {guests.map((p) => <PlayerCard key={p.name} p={p} af={af} />)}
+          </div>
+        </>
+      )}
       <p className="text-xs text-muted">
         {af
-          ? "Hoof- en 2de posisie = die twee posisies met die meeste beurte in die veld (inn). Bron: "
-          : "Main and 2nd position = the two positions with the most innings in the field (inn). Source: "}
+          ? "Hoof- en 2de posisie = die twee posisies met die meeste beurte in die veld (inn). * = gasspeler (gemerk * op die telkaart). Spelers sonder hul eie prent wys Ailani se kaart met hul eie naam en nommer. "
+          : "Main and 2nd position = the two positions with the most innings in the field (inn). * = guest player (marked * on the score sheet). Players without their own picture show Ailani's card with their own name and number. "}
+        {current === "all" && (af ? "Syfers is oor al die spanne saamgetel. " : "Numbers are added up over all the teams. ")}
+        {af ? "Bron: " : "Source: "}
         {ROSTER_SOURCE}.
       </p>
     </div>
