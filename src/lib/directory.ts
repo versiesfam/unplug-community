@@ -21,12 +21,12 @@ export type DirectoryEntry = {
   sort_order: number;
 };
 
-export const KINDS = ["association", "league", "club", "academy", "school", "venue"] as const;
+export const KINDS = ["association", "league", "club", "academy", "university", "school", "venue"] as const;
 export type Kind = (typeof KINDS)[number];
 
 export const kindLabel: Record<"en" | "af", Record<Kind, string>> = {
-  en: { association: "Associations and governing bodies", league: "Leagues", club: "Clubs", academy: "Academies", school: "Schools", venue: "Venues" },
-  af: { association: "Verenigings en beheerliggame", league: "Ligas", club: "Klubs", academy: "Akademies", school: "Skole", venue: "Velde" },
+  en: { association: "Associations and governing bodies", league: "Leagues", club: "Clubs", academy: "Academies", university: "Universities", school: "Schools", venue: "Venues" },
+  af: { association: "Verenigings en beheerliggame", league: "Ligas", club: "Klubs", academy: "Akademies", university: "Universiteite", school: "Skole", venue: "Velde" },
 };
 
 export const PROVINCES = [
@@ -36,7 +36,7 @@ export const PROVINCES = [
 /** schema.org type per kind, for Google and AI assistants. */
 export const schemaType: Record<Kind, string> = {
   association: "SportsOrganization", league: "SportsOrganization", club: "SportsTeam",
-  academy: "EducationalOrganization", school: "School", venue: "StadiumOrArena",
+  academy: "EducationalOrganization", university: "CollegeOrUniversity", school: "School", venue: "StadiumOrArena",
 };
 
 export const DIRECTORY_FIELDS = [
