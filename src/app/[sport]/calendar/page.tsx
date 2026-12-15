@@ -10,7 +10,7 @@ export default async function CalendarPage({ params }: PageProps<"/[sport]/calen
   const { locale, t } = await getDict();
   const canCreate = roles.some((r) => ["admin", "moderator", "organiser"].includes(r));
   const { data: events } = await supabase.from("events")
-    .select("id,title,description,location,meeting_url,starts_at,ends_at,all_day,members_only,event_rsvps(profile_id,status)")
+    .select("id,title,description,location,meeting_url,starts_at,ends_at,all_day,members_only,created_by,event_rsvps(profile_id,status)")
     .or(`sport_id.eq.${sport.id},sport_id.is.null`).is("huddle_id", null)
     .gte("starts_at", new Date().toISOString()).order("starts_at").limit(200);
   const path = `/${slug}/calendar`;
@@ -19,7 +19,7 @@ export default async function CalendarPage({ params }: PageProps<"/[sport]/calen
     <div className="grid lg:grid-cols-[1fr_320px] gap-6">
       <section>
         <h2 className="text-2xl mb-3">{t.upcoming}</h2>
-        <EventList events={(events ?? []) as EventRow[]} me={user!.id} path={path} t={t} locale={locale} />
+        <EventList events={(events ?? []) as EventRow[]} me={user!.id} path={path} t={t} locale={locale} isStaff={roles.some((r) => ["admin", "moderator"].includes(r))} />
       </section>
       {canCreate && (
         <form action={createEvent} className="card space-y-2 h-fit">

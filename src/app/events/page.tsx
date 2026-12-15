@@ -4,6 +4,7 @@ import { getDict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
 import { SITE_URL } from "@/lib/site";
 import { addPublicEvent } from "./actions";
+import { EventManage } from "@/components/EventManage";
 
 export const metadata: Metadata = {
   title: "Softball events in South Africa: tournaments, trials, clinics and league dates",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 type Sport = { id: string; slug: string; name_en: string; name_af: string };
 type Ev = {
   id: string; sport_id: string | null; title: string; description: string | null; location: string | null;
-  starts_at: string; ends_at: string | null; all_day: boolean;
+  starts_at: string; ends_at: string | null; all_day: boolean; created_by?: string | null; meeting_url?: string | null;
 };
 
 const TZ = "Africa/Johannesburg";
@@ -57,15 +58,20 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
     // Starts from today (midnight SA time) so all-day events of today still show.
     const today = new Date(`${saDate(new Date().toISOString())}T00:00:00+02:00`).toISOString();
     let q = session.supabase.from("events")
-      .select("id,sport_id,title,description,location,starts_at,ends_at,all_day")
+      .select(session.user
+        ? "id,sport_id,title,description,location,starts_at,ends_at,all_day,created_by,meeting_url"
+        : "id,sport_id,title,description,location,starts_at,ends_at,all_day")
       .eq("members_only", false).is("huddle_id", null)
       .gte("starts_at", today);
     if (chosen) q = q.or(`sport_id.eq.${chosen.id},sport_id.is.null`);
     const { data } = await q.order("starts_at").limit(300);
-    events = (data ?? []) as Ev[];
+    events = (data ?? []) as unknown as Ev[];
   }
   const sportOf = (id: string | null) => sports.find((x) => x.id === id);
   const canAdd = Boolean(session?.roles.some((r) => ["admin", "moderator", "organiser"].includes(r)));
+  const isStaff = Boolean(session?.roles.some((r) => ["admin", "moderator"].includes(r)));
+  const myId = session?.user?.id;
+  const canManage = (e: Ev) => isStaff || Boolean(myId && e.created_by === myId);
 
   const lang = af ? "af-ZA" : "en-ZA";
   const fmtDay = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
@@ -156,6 +162,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
                       <h3 className="text-lg">{e.title}</h3>
                       {e.location && <p className="text-sm text-muted">📍 {e.location}</p>}
                       {e.description && <p className="text-sm whitespace-pre-wrap">{e.description}</p>}
+                      {canManage(e) && <div className="pt-2"><EventManage e={e} path="/events" locale={locale} /></div>}
                     </li>
                   );
                 })}

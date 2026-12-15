@@ -1,13 +1,14 @@
 import type { Dict } from "@/lib/i18n";
 import { rsvp } from "@/app/[sport]/actions";
+import { EventManage } from "@/components/EventManage";
 
 export type EventRow = {
   id: string; title: string; description: string | null; location: string | null; meeting_url: string | null;
-  starts_at: string; ends_at?: string | null; all_day?: boolean; members_only: boolean; event_rsvps: { profile_id: string; status: string }[];
+  starts_at: string; ends_at?: string | null; all_day?: boolean; members_only: boolean; created_by?: string | null; event_rsvps: { profile_id: string; status: string }[];
 };
 
-export function EventList({ events, me, path, t, locale }: {
-  events: EventRow[]; me: string; path: string; t: Dict; locale: "en" | "af";
+export function EventList({ events, me, path, t, locale, isStaff = false }: {
+  events: EventRow[]; me: string; path: string; t: Dict; locale: "en" | "af"; isStaff?: boolean;
 }) {
   if (!events.length) return <p className="text-muted">{t.noEvents}</p>;
   const lang = locale === "af" ? "af-ZA" : "en-ZA";
@@ -45,6 +46,7 @@ export function EventList({ events, me, path, t, locale }: {
               <button className={mine ? "btn" : "btn btn-ghost"}>{mine ? `✓ ${t.going}` : t.rsvp}</button>
               <p className="text-muted mt-1">{going.length} {t.going.toLowerCase()}</p>
             </form>
+            {(isStaff || (e.created_by && e.created_by === me)) && <EventManage e={e} path={path} locale={locale} />}
           </li>
         );
       })}
