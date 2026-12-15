@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
-import { KINDS, PROVINCES, kindLabel, type DirectoryEntry } from "@/lib/directory";
+import { KINDS, PROVINCES, SCHOOL_LEVELS, kindLabel, schoolLevelLabel, type DirectoryEntry } from "@/lib/directory";
 import { deleteEntry, saveEntry } from "./actions";
 
 type Sport = { id: string; name_en: string };
@@ -20,6 +20,12 @@ function EntryForm({ e, sports }: { e?: DirectoryEntry; sports: Sport[] }) {
       <label className="text-sm">Type
         <select name="kind" defaultValue={e?.kind ?? "club"} className="input">
           {KINDS.map((k) => <option key={k} value={k}>{kindLabel.en[k]}</option>)}
+        </select>
+      </label>
+      <label className="text-sm">School level (schools only)
+        <select name="school_level" defaultValue={e?.school_level ?? ""} className="input">
+          <option value="">(not a school / not set)</option>
+          {SCHOOL_LEVELS.map((l) => <option key={l} value={l}>{schoolLevelLabel.en[l]}</option>)}
         </select>
       </label>
       <label className="text-sm">Sport
@@ -95,7 +101,7 @@ export default async function AdminDirectoryPage({ searchParams }: PageProps<"/a
             {rows.map((e) => (
               <details key={e.id} id={e.id} className="card scroll-mt-6">
                 <summary className="cursor-pointer font-semibold">
-                  {e.name} <span className="text-sm text-muted font-normal">{[e.city || e.region, e.province].filter(Boolean).join(", ")}{!e.published && " · hidden"}</span>
+                  {e.name} <span className="text-sm text-muted font-normal">{[e.city || e.region, e.province].filter(Boolean).join(", ")}{e.kind === "school" && ` · ${schoolLevelLabel.en[e.school_level ?? "other"]}`}{!e.published && " · hidden"}</span>
                 </summary>
                 <div className="mt-3 space-y-2">
                   <EntryForm e={e} sports={sports ?? []} />
