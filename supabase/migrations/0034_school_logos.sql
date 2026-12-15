@@ -1,0 +1,57 @@
+-- 0034: Logos for 48 schools in the Directory (files in public/directory/schools/, official logos found online).
+-- Only fills schools without a logo yet. Safe to run more than once.
+update public.directory_entries d set logo_url = v.logo, updated_at = now()
+from (values
+  ('Danie Malan (primary)', '/directory/schools/danie-malan-primary.png'),
+  ('Hennopspark (primary)', '/directory/schools/hennopspark-primary.png'),
+  ('Louis Leipoldt (primary)', '/directory/schools/louis-leipoldt-primary.png'),
+  ('Tygerpoort (primary)', '/directory/schools/tygerpoort-primary.png'),
+  ('Villieria (primary)', '/directory/schools/villieria-primary.png'),
+  ('Voorpos (primary)', '/directory/schools/voorpos-primary.png'),
+  ('Hermanstad (primary)', '/directory/schools/hermanstad-primary.png'),
+  ('Homespun (primary)', '/directory/schools/homespun-primary.png'),
+  ('Rachel de Beer (primary)', '/directory/schools/rachel-de-beer-primary.png'),
+  ('Saamspan (primary)', '/directory/schools/saamspan-primary.png'),
+  ('Skuilkrans (primary)', '/directory/schools/skuilkrans-primary.png'),
+  ('Totiusdal (primary)', '/directory/schools/totiusdal-primary.png'),
+  ('Broederstroom (primary)', '/directory/schools/broederstroom-primary.png'),
+  ('Genl Beyers (primary)', '/directory/schools/genl-beyers-primary.png'),
+  ('Haakdoorn (primary)', '/directory/schools/haakdoorn-primary.png'),
+  ('Pierneef (primary)', '/directory/schools/pierneef-primary.png'),
+  ('Queenswood (primary)', '/directory/schools/queenswood-primary.png'),
+  ('Silverton (primary)', '/directory/schools/silverton-primary.png'),
+  ('Akasia (primary)', '/directory/schools/akasia-primary.png'),
+  ('Lindopark (primary)', '/directory/schools/lindopark-primary.png'),
+  ('Theresapark (primary)', '/directory/schools/theresapark-primary.png'),
+  ('Maragon (primary)', '/directory/schools/maragon-primary.png'),
+  ('Vissershoek (primary)', '/directory/schools/vissershoek-primary.png'),
+  ('Amberfield College', '/directory/schools/amberfield-college.png'),
+  ('Curro Aurora', '/directory/schools/curro-aurora.png'),
+  ('Curro Midrand Sagewood', '/directory/schools/curro-midrand-sagewood.png'),
+  ('Kings College Bryanston', '/directory/schools/kings-college-bryanston.png'),
+  ('Kings School Robin Hills', '/directory/schools/kings-school-robin-hills.png'),
+  ('Pecanwood', '/directory/schools/pecanwood.png'),
+  ('Pinnacle Kyalami', '/directory/schools/pinnacle-kyalami.png'),
+  ('Reddford Blue Hills', '/directory/schools/reddford-blue-hills.png'),
+  ('Roosevelt', '/directory/schools/roosevelt.png'),
+  ('Saheti', '/directory/schools/saheti.png'),
+  ('Summerhill', '/directory/schools/summerhill.png'),
+  ('Trinityhouse Little Falls', '/directory/schools/trinityhouse-little-falls.png'),
+  ('Atholl Heights Primary', '/directory/schools/atholl-heights-primary.png'),
+  ('Hillcrest Primary', '/directory/schools/hillcrest-primary.png'),
+  ('Glenmore Primary', '/directory/schools/glenmore-primary.png'),
+  ('Penzance Primary', '/directory/schools/penzance-primary.png'),
+  ('Hillcrest High School', '/directory/schools/hillcrest-high-school.png'),
+  ('Durban Girls High School', '/directory/schools/durban-girls-high-school.png'),
+  ('Durban Girls College', '/directory/schools/durban-girls-college.png'),
+  ('Westville Girls High School', '/directory/schools/westville-girls-high-school.png'),
+  ('Westville Boys High School', '/directory/schools/westville-boys-high-school.png'),
+  ('Glenwood High School', '/directory/schools/glenwood-high-school.png'),
+  ('Northwood School', '/directory/schools/northwood-school.png'),
+  ('Kloof High School', '/directory/schools/kloof-high-school.png'),
+  ('Amanzimtoti High School', '/directory/schools/amanzimtoti-high-school.png')
+) as v(name, logo)
+where d.kind = 'school' and d.name = v.name and (d.logo_url is null or d.logo_url = '');
+
+-- Check: schools still without a logo (expect the 14 with no reliable logo).
+select name, region from public.directory_entries where kind = 'school' and (logo_url is null or logo_url = '') order by region, name;
