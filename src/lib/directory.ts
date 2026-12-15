@@ -42,7 +42,7 @@ export const schoolLevelLabel: Record<"en" | "af", Record<SchoolLevel | "other",
 
 /** Districts per province, shown as a second row of tabs under the province on the Directory. */
 export const DISTRICTS: Record<string, readonly string[]> = {
-  Gauteng: ["Tshwane", "JSA", "Ekurhuleni"],
+  Gauteng: ["Tshwane", "JSA", "Ekurhuleni", "Sedibeng"],
 };
 export const ALL_DISTRICTS = Object.values(DISTRICTS).flat();
 /** Longer name where the short one needs it. */
