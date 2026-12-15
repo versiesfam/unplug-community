@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { ageOn, emailParent } from "@/lib/consent";
 import { getLocale } from "@/lib/i18n";
+import { notifyAdmin } from "@/lib/notify";
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
@@ -64,6 +65,18 @@ export async function signup(formData: FormData) {
       if (mailError) console.error("signup: parent email not sent:", mailError);
     } else console.error("signup: no pending guardian request for", data.user.id);
   } else if (minor) console.error("signup: parent email skipped, SUPABASE_SERVICE_ROLE_KEY missing");
+
+  // Tell the admin mailbox about the new member.
+  if (data.user) {
+    await notifyAdmin(`New member: ${String(formData.get("full_name") ?? "").trim() || email}`, [
+      ["Name", String(formData.get("full_name") ?? "").trim() || "(not given)"],
+      ["Email", email],
+      ["Role", SELF_ROLES.includes(role) ? role : "player"],
+      ["Age", String(age)],
+      ...(minor ? ([["Parent / guardian", `${parentName} <${parentEmail}> (approval needed)`]] as [string, string][]) : []),
+      ["Note", "They still need to confirm their email address before they can log in."],
+    ], { label: "Open Admin", url: `${origin}/admin` });
+  }
   redirect(minor ? "/login?checkEmail=1&minor=1" : "/login?checkEmail=1");
 }
 

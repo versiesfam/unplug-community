@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { notifyAdmin } from "@/lib/notify";
 
 async function me() {
   const supabase = await createClient();
@@ -16,7 +18,29 @@ const s = (f: FormData, k: string) => String(f.get(k) ?? "");
 export async function joinClub(f: FormData) {
   const { supabase, user } = await me();
   // Role and status are set by the database: open clubs approve at once, others wait for a leader.
-  await supabase.from("club_members").insert({ club_id: s(f, "club_id"), profile_id: user.id });
+  const { data: row, error } = await supabase.from("club_members")
+    .insert({ club_id: s(f, "club_id"), profile_id: user.id }).select("status").maybeSingle();
+  if (!error) {
+    const [{ data: club }, { data: me }] = await Promise.all([
+      supabase.from("clubs").select("slug, name_en, kind, sport:sports(slug, name_en)").eq("id", s(f, "club_id")).maybeSingle(),
+      supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    ]);
+    const sport = (Array.isArray(club?.sport) ? club?.sport[0] : club?.sport) as { slug: string; name_en: string } | null | undefined;
+    const kind = club?.kind === "academy" ? "academy" : club?.kind === "league" ? "league" : "club";
+    const pending = row?.status !== "approved";
+    const who = me?.full_name || user.email || "A member";
+    const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+    await notifyAdmin(
+      pending ? `Access request: ${who} wants to join ${club?.name_en ?? "a group"}` : `${who} joined ${club?.name_en ?? "a group"}`,
+      [
+        ["Member", who],
+        ["Email", user.email ?? ""],
+        [kind[0].toUpperCase() + kind.slice(1), `${club?.name_en ?? "?"}${sport ? ` (${sport.name_en})` : ""}`],
+        ["Status", pending ? "Waiting for approval by a leader or admin" : "Joined (open group, no approval needed)"],
+      ],
+      sport && club ? { label: pending ? "Approve or decline" : "Open the group", url: `${origin}/${sport.slug}/clubs/${club.slug}` } : undefined,
+    );
+  }
   revalidatePath(s(f, "path"));
 }
 
