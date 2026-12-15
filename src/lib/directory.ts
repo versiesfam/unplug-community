@@ -19,6 +19,7 @@ export type DirectoryEntry = {
   logo_url: string | null;
   school_level: SchoolLevel | null;
   map_embed_url: string | null;
+  district: string | null;
   published: boolean;
   sort_order: number;
 };
@@ -38,6 +39,14 @@ export const schoolLevelLabel: Record<"en" | "af", Record<SchoolLevel | "other",
   en: { high: "High schools", primary: "Primary schools", other: "Other schools" },
   af: { high: "Hoërskole", primary: "Laerskole", other: "Ander skole" },
 };
+
+/** Districts per province, shown as a second row of tabs under the province on the Directory. */
+export const DISTRICTS: Record<string, readonly string[]> = {
+  Gauteng: ["Tshwane", "JSA", "Ekurhuleni"],
+};
+export const ALL_DISTRICTS = Object.values(DISTRICTS).flat();
+/** Longer name where the short one needs it. */
+export const districtLabel = (d: string) => (d === "JSA" ? "JSA (Johannesburg)" : d);
 
 export const PROVINCES = [
   "Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo", "Mpumalanga", "North West", "Northern Cape", "Western Cape",

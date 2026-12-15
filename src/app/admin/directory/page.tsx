@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
-import { KINDS, PROVINCES, SCHOOL_LEVELS, kindLabel, schoolLevelLabel, type DirectoryEntry } from "@/lib/directory";
+import { DISTRICTS, KINDS, PROVINCES, SCHOOL_LEVELS, districtLabel, kindLabel, schoolLevelLabel, type DirectoryEntry } from "@/lib/directory";
 import { deleteEntry, saveEntry } from "./actions";
 
 type Sport = { id: string; name_en: string };
@@ -44,6 +44,16 @@ function EntryForm({ e, sports }: { e?: DirectoryEntry; sports: Sport[] }) {
       </label>
       <label className="text-sm">Province
         <input name="province" defaultValue={v("province")} className="input" list="provinces" />
+      </label>
+      <label className="text-sm">District
+        <select name="district" defaultValue={e?.district ?? ""} className="input">
+          <option value="">(none)</option>
+          {Object.entries(DISTRICTS).map(([prov, ds]) => (
+            <optgroup key={prov} label={prov}>
+              {ds.map((d) => <option key={d} value={d}>{districtLabel(d)}</option>)}
+            </optgroup>
+          ))}
+        </select>
       </label>
       {input("region", "Region (e.g. Tshwane)")}
       {input("city", "Town or suburb")}
@@ -104,7 +114,7 @@ export default async function AdminDirectoryPage({ searchParams }: PageProps<"/a
             {rows.map((e) => (
               <details key={e.id} id={e.id} className="card scroll-mt-6">
                 <summary className="cursor-pointer font-semibold">
-                  {e.name} <span className="text-sm text-muted font-normal">{[e.city || e.region, e.province].filter(Boolean).join(", ")}{e.kind === "school" && ` · ${schoolLevelLabel.en[e.school_level ?? "other"]}`}{!e.published && " · hidden"}</span>
+                  {e.name} <span className="text-sm text-muted font-normal">{[e.city || e.region, e.district && districtLabel(e.district), e.province].filter(Boolean).join(", ")}{e.kind === "school" && ` · ${schoolLevelLabel.en[e.school_level ?? "other"]}`}{!e.published && " · hidden"}</span>
                 </summary>
                 <div className="mt-3 space-y-2">
                   <EntryForm e={e} sports={sports ?? []} />
