@@ -18,6 +18,7 @@ export type DirectoryEntry = {
   phone: string | null;
   logo_url: string | null;
   school_level: SchoolLevel | null;
+  map_embed_url: string | null;
   published: boolean;
   sort_order: number;
 };
@@ -52,3 +53,18 @@ export const DIRECTORY_FIELDS = [
   "name", "short_name", "description_en", "description_af", "province", "region", "city", "venue",
   "leagues", "website", "facebook", "instagram", "email", "phone", "logo_url",
 ] as const;
+
+/**
+ * Google Maps embed for an entry. Accepts the whole <iframe> code from Google Maps (Share > Embed a map)
+ * or just its src link. Returns the https://www.google.com/maps/embed?... link, or null if it is not one.
+ */
+export function parseMapEmbed(input: string): string | null {
+  const raw = input.trim();
+  if (!raw) return null;
+  const src = raw.match(/src\s*=\s*["']([^"']+)["']/i)?.[1] ?? raw;
+  try {
+    const url = new URL(src.replace(/&amp;/g, "&"));
+    if (url.protocol === "https:" && url.hostname === "www.google.com" && url.pathname === "/maps/embed") return url.toString();
+  } catch {}
+  return null;
+}

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { DIRECTORY_FIELDS, KINDS, SCHOOL_LEVELS } from "@/lib/directory";
+import { DIRECTORY_FIELDS, KINDS, SCHOOL_LEVELS, parseMapEmbed } from "@/lib/directory";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -21,6 +21,9 @@ function fields(formData: FormData) {
   row.kind = (KINDS as readonly string[]).includes(kind) ? kind : "club";
   const level = String(formData.get("school_level") || "");
   row.school_level = row.kind === "school" && (SCHOOL_LEVELS as readonly string[]).includes(level) ? level : null;
+  const map = String(formData.get("map_embed_url") || "");
+  row.map_embed_url = parseMapEmbed(map);
+  if (map.trim() && !row.map_embed_url) throw new Error("Map: paste the embed code from Google Maps (Share > Embed a map).");
   row.sport_id = String(formData.get("sport_id") || "") || null;
   row.sort_order = Number(formData.get("sort_order") || 50) || 50;
   row.published = formData.get("published") === "on";

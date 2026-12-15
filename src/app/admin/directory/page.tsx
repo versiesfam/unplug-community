@@ -55,6 +55,9 @@ function EntryForm({ e, sports }: { e?: DirectoryEntry; sports: Sport[] }) {
       {input("email", "Email")}
       {input("phone", "Phone")}
       {input("logo_url", "Logo (path or link)")}
+      <label className="text-sm sm:col-span-2">Google Maps embed (in Google Maps: Share, Embed a map, Copy HTML, then paste here)
+        <textarea name="map_embed_url" defaultValue={v("map_embed_url")} className="input" rows={2} />
+      </label>
       <label className="text-sm">Order (lower shows first)
         <input name="sort_order" type="number" defaultValue={e?.sort_order ?? 50} className="input" />
       </label>
