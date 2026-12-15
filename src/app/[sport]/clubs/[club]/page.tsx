@@ -10,11 +10,11 @@ import { kindOf } from "@/lib/groups";
 import { FixturesBoard } from "@/components/FixturesBoard";
 import { ClubBadge } from "@/components/ClubBadge";
 import { EmbeddedPage } from "@/components/EmbeddedPage";
+import { BullsRoster } from "@/components/BullsRoster";
 
 /** Tabs that show a stand-alone page from /public exactly as supplied, keyed by "club/space". */
 const EMBEDS: Record<string, { src: string; title: string }> = {
   "tsa/spring-2026": { src: "/leagues/tsa-clubs-spring-2026.html", title: "TSA Clubs Spring 2026" },
-  "bulls-club/roster": { src: "/clubs/bulls-club/stats/roster.html", title: "Bulls Roster" },
   "bulls-club/diamond": { src: "/clubs/bulls-club/stats/diamond.html", title: "Bulls 1 Diamond" },
   "bulls-club/leaderboard": { src: "/clubs/bulls-club/stats/diamond.html#leaders", title: "Bulls 1 Leaderboards" },
 };
@@ -84,7 +84,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
   );
 
   const embed = active ? EMBEDS[`${clubSlug}/${active.slug}`] : undefined;
-  const fixturesView = (club.kind === "league" && active?.slug === "fixtures") || !!embed;
+  const bullsRoster = slug === "softball" && clubSlug === "bulls-club" && active?.slug === "roster";
+  const fixturesView = (club.kind === "league" && active?.slug === "fixtures") || !!embed || bullsRoster;
   const canEditResults = staff || roles.includes("organiser");
 
   return (
@@ -101,7 +102,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
 
       <section className="space-y-4 min-w-0">
         {embed && <EmbeddedPage src={embed.src} title={embed.title} />}
-        {fixturesView && !embed && (
+        {bullsRoster && <BullsRoster base={base} team={typeof sp.team === "string" ? sp.team : undefined} af={af} />}
+        {fixturesView && !embed && !bullsRoster && (
           <FixturesBoard supabase={supabase} clubId={club.id} base={base}
             season={typeof sp.season === "string" ? sp.season : undefined} canManage={staff} div={typeof sp.div === "string" ? sp.div : undefined}
             age={typeof sp.age === "string" ? sp.age : undefined} canEdit={canEditResults} locale={locale} />
