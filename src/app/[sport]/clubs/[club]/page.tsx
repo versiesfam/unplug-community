@@ -11,6 +11,7 @@ import { FixturesBoard } from "@/components/FixturesBoard";
 import { ClubBadge } from "@/components/ClubBadge";
 import { EmbeddedPage } from "@/components/EmbeddedPage";
 import { BullsRoster } from "@/components/BullsRoster";
+import { BullsBullpen } from "@/components/BullsBullpen";
 
 /** Tabs that show a stand-alone page from /public exactly as supplied, keyed by "club/space". */
 const EMBEDS: Record<string, { src: string; title: string }> = {
@@ -85,7 +86,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
 
   const embed = active ? EMBEDS[`${clubSlug}/${active.slug}`] : undefined;
   const bullsRoster = slug === "softball" && clubSlug === "bulls-club" && active?.slug === "roster";
-  const fixturesView = (club.kind === "league" && active?.slug === "fixtures") || !!embed || bullsRoster;
+  const bullsBullpen = slug === "softball" && clubSlug === "bulls-club" && active?.slug === "bullpen";
+  const fixturesView = (club.kind === "league" && active?.slug === "fixtures") || !!embed || bullsRoster || bullsBullpen;
   const canEditResults = staff || roles.includes("organiser");
 
   return (
@@ -103,7 +105,8 @@ export default async function ClubPage({ params, searchParams }: PageProps<"/[sp
       <section className="space-y-4 min-w-0">
         {embed && <EmbeddedPage src={embed.src} title={embed.title} />}
         {bullsRoster && <BullsRoster base={base} team={typeof sp.team === "string" ? sp.team : undefined} af={af} />}
-        {fixturesView && !embed && !bullsRoster && (
+        {bullsBullpen && <BullsBullpen af={af} />}
+        {fixturesView && !embed && !bullsRoster && !bullsBullpen && (
           <FixturesBoard supabase={supabase} clubId={club.id} base={base}
             season={typeof sp.season === "string" ? sp.season : undefined} canManage={staff} div={typeof sp.div === "string" ? sp.div : undefined}
             age={typeof sp.age === "string" ? sp.age : undefined} canEdit={canEditResults} locale={locale} />
