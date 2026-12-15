@@ -62,6 +62,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         ...(e.email ? { email: e.email } : {}),
         ...(e.phone ? { telephone: e.phone } : {}),
         ...(e.logo_url ? { logo: new URL(e.logo_url, SITE_URL).toString() } : {}),
+        ...(e.map_embed_url ? { hasMap: e.map_embed_url } : {}),
         sameAs: [e.website, e.facebook, e.instagram].filter(Boolean),
         address: {
           "@type": "PostalAddress",
@@ -137,6 +138,16 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
                         {e.email && e.phone && " · "}
                         {e.phone}
                       </p>
+                    )}
+                    {e.map_embed_url && (
+                      <iframe
+                        src={e.map_embed_url}
+                        title={`${af ? "Kaart" : "Map"}: ${e.name}`}
+                        className="w-full aspect-[4/3] rounded border-0 mt-2"
+                        loading="lazy"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
                     )}
                     {(e.website || e.facebook || e.instagram) && (
                       <p className="text-sm flex flex-wrap gap-3">
