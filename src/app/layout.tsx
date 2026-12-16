@@ -71,11 +71,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/faq">{locale === "af" ? "Vrae" : "FAQ"}</Link>
               <Link href="/directory">{locale === "af" ? "Gids" : "Directory"}</Link>
               <Link href="/events">{locale === "af" ? "Geleenthede" : "Events"}</Link>
+              <Link href="/resources">{locale === "af" ? "Gratis hulpbronne" : "Free Resources"}</Link>
             </nav>
             {user && (
               <nav className="flex flex-wrap gap-4 text-sm font-semibold">
                 <Link href="/ministry" className="inline-flex items-center gap-1"><MinistryLogo size={20} /> Unplug {locale === "af" ? "Bediening" : "Ministry"}</Link>
                 <Link href="/members">{t.members}</Link>
+                <Link href="/member-resources">{locale === "af" ? "Lid-hulpbronne" : "Member Resources"}</Link>
                 <Link href="/leaderboard">{t.leaderboard}</Link>
                 <Link href="/membership">{t.membership}</Link>
                 {showChildren && <Link href="/parent">{locale === "af" ? "My kinders" : "My children"}</Link>}
