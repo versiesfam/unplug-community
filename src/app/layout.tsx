@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const showChildren = Boolean(parentRequests) || session?.roles.includes("parent");
 
   return (
-    <html lang={locale}>
+    <html lang={locale === "af" ? "af-ZA" : "en-ZA"}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -70,6 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/about">{locale === "af" ? "Oor ons" : "About"}</Link>
               <Link href="/faq">{locale === "af" ? "Vrae" : "FAQ"}</Link>
               <Link href="/directory">{locale === "af" ? "Gids" : "Directory"}</Link>
+              <Link href="/leagues">{locale === "af" ? "Ligas" : "Leagues"}</Link>
               <Link href="/events">{locale === "af" ? "Geleenthede" : "Events"}</Link>
               <Link href="/resources">{locale === "af" ? "Gratis hulpbronne" : "Free Resources"}</Link>
             </nav>
