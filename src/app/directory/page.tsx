@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n";
 import { getSession } from "@/lib/session";
-import { DISTRICTS, KINDS, SCHOOL_LEVELS, districtLabel, kindLabel, schemaType, schoolLevelLabel, type DirectoryEntry, type Kind } from "@/lib/directory";
+import { DISTRICTS, KINDS, SCHOOL_LEVELS, districtLabel, entrySchema, entrySlugs, entryWhere, kindLabel, schoolLevelLabel, type DirectoryEntry, type Kind } from "@/lib/directory";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { url: "/directory", title: "South African Softball Directory" },
 };
 
-const where = (e: DirectoryEntry) => [e.city, e.region, e.province].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
+const where = entryWhere;
 
 export default async function DirectoryPage({ searchParams }: PageProps<"/directory">) {
   const { locale } = await getDict();
@@ -33,8 +33,9 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
     rows = (data ?? []) as DirectoryEntry[];
   }
   const { data: all } = session
-    ? await session.supabase.from("directory_entries").select("province").eq("published", true)
-    : { data: [] as { province: string | null }[] };
+    ? await session.supabase.from("directory_entries").select("id, name, kind, province").eq("published", true)
+    : { data: [] as { id: string; name: string; kind: Kind; province: string | null }[] };
+  const slugs = entrySlugs(all ?? []);
   const provinces = [...new Set((all ?? []).map((r) => r.province).filter(Boolean) as string[])].sort();
   const L = kindLabel[locale];
   const af = locale === "af";
@@ -56,26 +57,8 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
     itemListElement: rows.map((e, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": schemaType[e.kind],
-        name: e.name,
-        ...(e.short_name ? { alternateName: e.short_name } : {}),
-        ...(e.description_en ? { description: e.description_en } : {}),
-        ...(e.kind === "club" || e.kind === "university" ? { sport: "Softball" } : {}),
-        ...(e.website ? { url: e.website } : {}),
-        ...(e.email ? { email: e.email } : {}),
-        ...(e.phone ? { telephone: e.phone } : {}),
-        ...(e.logo_url ? { logo: new URL(e.logo_url, SITE_URL).toString() } : {}),
-        ...(e.map_embed_url ? { hasMap: e.map_embed_url } : {}),
-        sameAs: [e.website, e.facebook, e.instagram].filter(Boolean),
-        address: {
-          "@type": "PostalAddress",
-          ...(e.venue ? { streetAddress: e.venue } : {}),
-          ...(e.city || e.region ? { addressLocality: e.city || e.region } : {}),
-          ...(e.province ? { addressRegion: e.province } : {}),
-          addressCountry: e.province === "International" ? undefined : "ZA",
-        },
-      },
+      url: `${SITE_URL}/directory/${slugs.get(e.id)}`,
+      item: entrySchema(e, SITE_URL, `${SITE_URL}/directory/${slugs.get(e.id)}`),
     })),
   };
 
@@ -138,7 +121,8 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
                         <img src={e.logo_url} alt="" className="w-10 h-10 object-contain" />
                       )}
                       <h3 className="text-lg">
-                        {e.name}{e.short_name && <span className="text-muted"> ({e.short_name})</span>}
+                        <Link href={`/directory/${slugs.get(e.id)}`} className="no-underline hover:underline">{e.name}</Link>
+                        {e.short_name && <span className="text-muted"> ({e.short_name})</span>}
                       </h3>
                     </div>
                     {where(e) && <p className="text-sm text-muted">{where(e)}</p>}

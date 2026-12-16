@@ -77,3 +77,51 @@ export function parseMapEmbed(input: string): string | null {
   } catch {}
   return null;
 }
+
+/** URL-friendly name, e.g. "Moot Titans Softball Club" -> "moot-titans-softball-club". */
+export function slugify(s: string) {
+  return s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** A unique web address per entry (/directory/<slug>), stable as long as the name stays the same. */
+export function entrySlugs(rows: Pick<DirectoryEntry, "id" | "name" | "kind">[]) {
+  const seen = new Map<string, number>();
+  const out = new Map<string, string>();
+  for (const r of [...rows].sort((a, b) => a.id.localeCompare(b.id))) {
+    let s = slugify(r.name) || r.kind;
+    const n = (seen.get(s) ?? 0) + 1;
+    seen.set(s, n);
+    if (n > 1) s = `${s}-${n}`;
+    out.set(r.id, s);
+  }
+  return out;
+}
+
+export const entryWhere = (e: Pick<DirectoryEntry, "city" | "region" | "province">) =>
+  [e.city, e.region, e.province].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
+
+/** schema.org data for one entry, for Google and AI assistants. */
+export function entrySchema(e: DirectoryEntry, siteUrl: string, pageUrl?: string) {
+  return {
+    "@type": schemaType[e.kind],
+    ...(pageUrl ? { "@id": `${pageUrl}#entity`, mainEntityOfPage: pageUrl } : {}),
+    name: e.name,
+    ...(e.short_name ? { alternateName: e.short_name } : {}),
+    ...(e.description_en ? { description: e.description_en } : {}),
+    ...(e.kind === "club" || e.kind === "university" || e.kind === "league" ? { sport: "Softball" } : {}),
+    ...(e.website ? { url: e.website } : pageUrl ? { url: pageUrl } : {}),
+    ...(e.email ? { email: e.email } : {}),
+    ...(e.phone ? { telephone: e.phone } : {}),
+    ...(e.logo_url ? { logo: new URL(e.logo_url, siteUrl).toString() } : {}),
+    ...(e.map_embed_url ? { hasMap: e.map_embed_url } : {}),
+    sameAs: [e.website, e.facebook, e.instagram].filter(Boolean),
+    address: {
+      "@type": "PostalAddress",
+      ...(e.venue ? { streetAddress: e.venue } : {}),
+      ...(e.city || e.region ? { addressLocality: e.city || e.region } : {}),
+      ...(e.province ? { addressRegion: e.province } : {}),
+      ...(e.province === "International" ? {} : { addressCountry: "ZA" }),
+    },
+  };
+}
