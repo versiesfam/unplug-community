@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
 // Pages behind login are left out so search engines and AI assistants spend their time on public pages.
-const privatePaths = ["/admin", "/settings", "/api/", "/auth/", "/reset", "/members", "/huddles/"];
+const privatePaths = ["/admin", "/settings", "/api/", "/auth/", "/reset", "/members", "/member-resources", "/resources/file/", "/huddles/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
