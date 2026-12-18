@@ -54,6 +54,8 @@ export async function signup(formData: FormData) {
     },
   });
   if (error) back(error.message);
+  // Supabase answers "success" for an email that already has an account, but creates nothing.
+  if (data.user && (data.user.identities ?? []).length === 0) back("exists");
 
   // The database made a parent request for this under-18 sign-up: email the parent.
   if (minor && data.user && process.env.SUPABASE_SERVICE_ROLE_KEY) {

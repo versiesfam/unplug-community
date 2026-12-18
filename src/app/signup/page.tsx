@@ -20,11 +20,13 @@ const ERRORS = {
     parent: "Please give your parent or guardian's name and email.",
     sameEmail: "Use your parent or guardian's own email address, not yours.",
     dob: "Please enter a valid date of birth.",
+    exists: "This email address already has an account. Please log in instead, or use a different email.",
   },
   af: {
     parent: "Gee asseblief jou ouer of voog se naam en e-pos.",
     sameEmail: "Gebruik jou ouer of voog se eie e-posadres, nie joune nie.",
     dob: "Voer asseblief 'n geldige geboortedatum in.",
+    exists: "Hierdie e-posadres het reeds 'n rekening. Meld eerder aan, of gebruik 'n ander e-pos.",
   },
 };
 
