@@ -28,5 +28,22 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/resources/file/[
   const download = req.nextUrl.searchParams.has("download") ? (data.file_name || "download") : undefined;
   const signed = await signedResourceUrl(data.file_path, { download });
   if (!signed) return new NextResponse("File not available", { status: 404 });
-  return NextResponse.redirect(signed);
+  if (data.audience !== "free") {
+    const res = NextResponse.redirect(signed);
+    res.headers.set("X-Robots-Tag", "noindex");
+    return res;
+  }
+  // Free Resources are served from this address (not a short-lived storage link),
+  // so Google and AI assistants can read and index the file itself.
+  const upstream = await fetch(signed);
+  if (!upstream.ok || !upstream.body) return NextResponse.redirect(signed);
+  const name = (data.file_name || "file").replace(/["\r\n]/g, "");
+  const headers = new Headers({
+    "Content-Type": upstream.headers.get("content-type") ?? "application/octet-stream",
+    "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${name}"`,
+    "Cache-Control": "public, max-age=300, s-maxage=3600",
+  });
+  const len = upstream.headers.get("content-length");
+  if (len) headers.set("Content-Length", len);
+  return new Response(upstream.body, { headers });
 }

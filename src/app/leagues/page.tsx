@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getDict, loc } from "@/lib/i18n";
 import { LEAGUE_INFO, listLeagues } from "@/lib/leagues";
 import { ClubBadge } from "@/components/ClubBadge";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Softball leagues in South Africa: fixtures, results and log tables",
@@ -15,8 +16,19 @@ export default async function LeaguesPage() {
   const { locale } = await getDict();
   const af = locale === "af";
   const leagues = await listLeagues();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Softball leagues in South Africa",
+    url: `${SITE_URL}/leagues`,
+    itemListElement: leagues.map((l, i) => ({
+      "@type": "ListItem", position: i + 1, url: `${SITE_URL}/leagues/${l.slug}`,
+      name: LEAGUE_INFO[l.slug]?.full ?? l.name_en,
+    })),
+  };
   return (
     <div className="max-w-3xl space-y-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header>
         <h1 className="text-4xl">{af ? "Sagteballigas: wedstryde en uitslae" : "Softball leagues: fixtures and results"}</h1>
         <p className="text-muted mt-2">

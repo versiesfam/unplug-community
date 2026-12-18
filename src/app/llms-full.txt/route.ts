@@ -27,6 +27,16 @@ export async function GET() {
   }
   const db = createPublicClient();
   if (db) {
+    const { data: res } = await db.from("resources").select("id, title, description, category, file_path, url")
+      .eq("audience", "free").eq("published", true).order("sort_order");
+    if (res?.length) {
+      out.push("# Free softball resources", "", `All free to view and download at ${SITE_URL}/resources`, "");
+      for (const r of res) {
+        const link = r.file_path ? `${SITE_URL}/resources/file/${r.id}` : r.url;
+        out.push(`- [${r.title}](${link})${r.category ? ` (${r.category})` : ""}${r.description ? `: ${r.description}` : ""}`);
+      }
+      out.push("");
+    }
     const { data } = await db.from("directory_entries").select("*").eq("published", true).order("sort_order").order("name");
     const rows = (data ?? []) as DirectoryEntry[];
     const slugs = entrySlugs(rows);
