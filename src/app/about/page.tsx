@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import SiteField from "@/components/SiteField";
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Unplug Sports",
@@ -72,6 +73,10 @@ export default async function AboutPage() {
   const c = copy[locale];
   return (
     <article className="max-w-3xl space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "AboutPage", url: `${SITE_URL}/about`, name: "About Unplug Sports",
+        inLanguage: "en-ZA", about: { "@id": `${SITE_URL}/#org` }, isPartOf: { "@id": `${SITE_URL}/#website` },
+      }) }} />
       <header className="flex flex-col sm:flex-row gap-6 items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="Unplug Sports" className="w-40" />
